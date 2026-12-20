@@ -164,7 +164,7 @@ export class Poster {
     const cut = S.mode === 'cut', imgs = S.images, n = imgs.length, els = []; let order = 0;
     const minBig = Math.round(W * .03), hasName = !!T.name.trim();
     // three levels, one scale for the whole poster: display (fills its frame), secondary (FN), utility mono (fixed small size)
-    const SZ = W * .023, SZL = W * .0135, LBL = S.labels !== false, VH = ml => SZ * 1.3 * ml, RH = (ml = 1) => (LBL ? SZL * 1.6 : 0) + VH(ml);
+    const SZ = W * .027, SZL = W * .0155, LBL = S.labels !== false, VH = ml => SZ * 1.3 * ml, RH = (ml = 1) => (LBL ? SZL * 1.6 : 0) + VH(ml);
     let nTitle = 0; const text = (field, mode, value, box, o = {}) => { const f = o.font || FD, disp = f !== FI; const el = { kind: 'text', field, mode, value, box, f, o: { upper: S.caps, autoBreak: mode === 'justify' && field !== 'lines', minSize: minBig, track: disp ? (S.track || 0) : .14, ...o }, color: o.color || 'ink', layer: o.layer ?? 2, order: order++, group: o.group, role: o.role || 'info', alpha: o.alpha }; if (mode === 'justify' && S.lead != null && !o.keepGap) el.o.gap = S.lead;
       if (el.role === 'title' && f === FD) { const st = S.tstyle || 'fill', k = nTitle++; el.style = st === 'mix' ? (k % 2 ? 'stroke' : 'fill') : st; }
       els.push(el); return el; };
@@ -207,7 +207,7 @@ export class Poster {
       text('lines', 'wrap', plainText, { x: M, y: y0 + hs + G * 1.5, w: cw, h: hl }, { role: 'name', font: FN, minSize: minBig * .9, lh: 1.0, maxLines: 8 });
       stack(M, y0 + hs + hl + G * 4, cw, mh - hs - hl - G * 4, [['place', T.place], ['date', when], ['footer', T.footer]], { bottom: true });
       const pb = { x: M + cw + G * 2, y: y0, w: W - 2 * M - cw - G * 2, h: mh };
-      if (cut) rect(pb, 'acc', { layer: 1 }); img(0, pb, { clip: true, cycle: true });
+      if (cut && S.block) rect(pb, 'acc', { layer: 1 }); img(0, pb, { clip: true, cycle: true });
       if (hn) text('name', 'justify', [T.name], { x: M, y: H - M - hn, w: W - 2 * M, h: hn }, { role: 'title', valign: 'bottom' });
     }
     else if (S.layout === 'figure' || S.layout === 'behind') {
@@ -248,7 +248,7 @@ export class Poster {
         rule(y - G / 2 - 1, 0);
         const dw = d ? W * .2 : 0, tw = n ? Math.min(rh - G, W * .2) : 0;
         if (d) text('lines', 'justify', [d], { x: M, y: y + G * .4, w: dw, h: rh - G * .8 }, { role: 'title', color: 'acc', valign: 'center', maxSize: rh * .8 });
-        if (n) { const b = { x: M + dw + G, y: y + G * .4, w: tw, h: rh - G * .8 }; if (cut) rect(b, 'acc', { layer: 1 }); img(i, b, { clip: true }); }
+        if (n) { const b = { x: M + dw + G, y: y + G * .4, w: tw, h: rh - G * .8 }; if (cut && S.block) rect(b, 'acc', { layer: 1 }); img(i, b, { clip: true }); }
         text('lines', 'wrap', t, { x: M + dw + tw + 2 * G, y: y + G * .4, w: W - 2 * M - dw - tw - 2 * G, h: rh - G * .8 }, { role: 'name', font: FN, minSize: minBig * .8, maxLines: 3, lh: .98, valign: 'center' }); });
     }
 
@@ -266,6 +266,13 @@ export class Poster {
     const groups = {}; els.forEach(e => { if (e.kind === 'text' && e.group && e.fit.size) (groups[e.group] = groups[e.group] || []).push(e); });
     for (const k in groups) { const s = Math.min(...groups[k].map(e => e.fit.size)); groups[k].forEach(e => { if (e.fit.size > s * 1.001) fitOne(e, s); }); }
     els.forEach(e => { if (e.kind !== 'text') return; const r = e.fit.runs; if (e.vert) { e.bb = e.box; return; } e.bb = r.length ? { x: Math.min(...r.map(q => q.x)) - 2, y: Math.min(...r.map(q => q.top)) - 2, w: Math.max(...r.map(q => q.x + q.w)) - Math.min(...r.map(q => q.x)) + 4, h: Math.max(...r.map(q => q.top + q.h)) - Math.min(...r.map(q => q.top)) + 4 } : e.box; });
+    // the title and name are repeated as an outline on top of the cut-outs, so the words stay readable where the person stands in front of them
+    if (cut && S.ghost !== false) { const figs = els.filter(e => e.kind === 'img'), top = figs.length ? Math.max(...figs.map(e => e.layer)) : -1;
+      els.filter(e => e.kind === 'text' && (e.role === 'title' || e.role === 'name') && e.layer < top && e.fit.runs.length).forEach(e => els.push({ ...e, style: 'stroke', layer: top + .5, ghost: true, alpha: .95, order: order++ })); }
+    // small type that lands on a photo gets a paper plate behind it, so it stays readable
+    if (S.plates !== false) { const pics = els.filter(e => e.kind === 'img').map(e => e.box), hit2 = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+      els.forEach(e => { if (e.kind !== 'text' || e.vert || e.ghost || e.field[0] === '_' || !e.fit.runs.length) return; if (e.fit.size > SZ * 1.05) return; e.plate = pics.some(p => hit2(p, e.bb)); }); }
+    for (const e of els) if (e.plate) { const b = e.bb; e.plateBox = { x: b.x - W * .006, y: b.y - W * .004, w: b.w + W * .012, h: b.h + W * .008 }; }
     this.els = els.map((e, i) => ({ ...e, i })).sort((a, b) => a.layer - b.layer || a.i - b.i);
     this.nOrder = order;
     const rank = { empty: 0, ok: 1, tight: 2, cut: 3 }, rep = {};
@@ -279,7 +286,8 @@ export class Poster {
     const S = this.S, { L, beat, nb } = this.timing(), P = t / L, A = { show: true, slice: null, dx: 0, dy: 0, rot: 0, sc: 1, scroll: null, flip: false }, k = el.order / Math.max(1, this.nOrder);
     if (el.static) return A;
     if (S.motion === 'build') {
-      const s0 = .03 + k * .3, p = clamp((P - s0) / .09), q = clamp((P - (.86 + k * .06)) / .05);
+      // photos and rules stay on screen; only the type assembles and falls apart
+      const photo = el.kind === 'img' || el.kind === 'rect', s0 = .03 + k * .3, p = photo ? 1 : clamp((P - s0) / .09), q = photo ? 0 : clamp((P - (.86 + k * .06)) / .05);
       if (p <= 0 || q >= 1) A.show = false; else if (p < 1) A.slice = { p: easeOut(p), seed: el.i }; else if (q > 0) A.slice = { p: 1 - q, seed: el.i + 50 };
       else { const b = Math.floor(t / beat), fb = (t - b * beat) * FPS; if (fb < 2.5 && hash(b, S.seed) < .55 && Math.floor(hash(b, 3, S.seed) * this.els.length) === this.els.indexOf(el)) A.slice = { p: .78, seed: b * 31 + el.i }; }
     } else if (S.motion === 'scroll') {
@@ -296,7 +304,8 @@ export class Poster {
       A.dx = r(1) * 5 * j; A.dy = r(2) * 5 * j; A.rot = r(3) * (el.kind === 'img' ? 1.6 : .5);
       const inT = (P - (.012 + k * .27)) * L / beat, outT = (P - (.84 + k * .07)) * L / beat;
       // stop-motion: pieces cut in and out, with a one-frame kick sideways on arrival; nothing is scaled
-      if (inT < 0 || outT > .5) A.show = false; else if (inT < .12) { A.dx += (hash(el.i, S.seed) < .5 ? -1 : 1) * this.W * .02; }
+      const keep = (el.kind === 'img' && !el.card) || el.kind === 'rect';
+      if (!keep && (inT < 0 || outT > .5)) A.show = false; else if (inT < .12) { A.dx += (hash(el.i, S.seed) < .5 ? -1 : 1) * this.W * .02; }
     }
     return A;
   }
@@ -323,6 +332,7 @@ export class Poster {
     if (A.dx || A.dy || A.rot || A.sc !== 1) { const b = el.kind === 'text' ? el.bb : el.box, cx = b.x + b.w / 2, cy = b.y + b.h / 2; g.translate(cx + A.dx, cy + A.dy); g.rotate(A.rot * Math.PI / 180); g.scale(A.sc, A.sc); g.translate(-cx, -cy); }
     if (el.kind === 'rect') { g.fillStyle = this.col(el.color, P); g.fillRect(el.box.x + dx, el.box.y, el.box.w, el.box.h); }
     else if (el.kind === 'text') { const col = this.col(A.cutStyle === 'acc' ? (el.color === 'acc' ? 'ink' : 'acc') : el.color, P); g.fillStyle = col; g.strokeStyle = col; g.textBaseline = 'alphabetic'; g.lineJoin = 'round';
+      if (el.plate && el.plateBox) { const pb = el.plateBox, a0 = g.globalAlpha; g.fillStyle = P.bg; g.globalAlpha = .9 * a0; g.fillRect(pb.x + dx, pb.y, pb.w, pb.h); g.globalAlpha = a0; g.fillStyle = col; g.strokeStyle = col; }
       if (el.vert) { const b = el.box; if (el.vert < 0) { g.translate(b.x + dx, b.y + b.h); g.rotate(-Math.PI / 2); } else { g.translate(b.x + b.w + dx, b.y); g.rotate(Math.PI / 2); } dx = 0; }
       const style = A.cutStyle === 'stroke' ? (el.style === 'stroke' ? 'fill' : 'stroke') : (el.style || 'fill'), mode = style === 'stroke' ? 'stroke' : 'fill', runs = el.fit.runs, b = el.box, clipBox = () => { g.beginPath(); g.rect(b.x - 2, b.y - 2, b.w + 4, b.h + 4); g.clip(); };
       let draw; // draw(ctx) paints every run of this element on ctx
@@ -377,8 +387,10 @@ export class Poster {
   // where a whole photo sits in its slot. 'whole': nothing cropped. Otherwise it fills the slot and the crop is moved
   // to keep the person in: all of them if they fit, else from the top of the head down. Without a person found yet,
   // tall photos are cropped from near the top, since heads are rarely at the bottom.
-  frameRect(im, b, iw, ih) { const S = this.S, pan = im.pan;
-    if (S.fit === 'whole') { const s = Math.min(b.w / iw, b.h / ih) * pan.z; return { s, x: b.x + (b.w - iw * s) / 2 + pan.x * b.w, y: b.y + (b.h - ih * s) / 2 + pan.y * b.h }; }
+  frameRect(im, b, iw, ih, full) { const S = this.S, pan = im.pan;
+    // auto: a wide photo in a full-poster slot is shown whole, not cut at the sides
+    const mis = (iw / ih) / (b.w / b.h);
+    if (S.fit === 'whole' || (S.fit === 'auto' && full && mis > 1.35 && iw > ih)) { const s = Math.min(b.w / iw, b.h / ih) * pan.z; return { s, x: b.x + (b.w - iw * s) / 2 + pan.x * b.w, y: b.y + (b.h - ih * s) / 2 + pan.y * b.h }; }
     const s = Math.max(b.w / iw, b.h / ih) * pan.z, vw = b.w / s, vh = b.h / s, sx = iw / im.src.width, sy = ih / im.src.height; let left = (iw - vw) / 2, top = (ih - vh) / 2;
     const bb = im.cutBox && S.fit !== 'center' ? { x: im.cutBox.x * sx, y: im.cutBox.y * sy, w: im.cutBox.w * sx, h: im.cutBox.h * sy } : null;
     if (bb) { const m = bb.h * .06, mx = bb.w * .06;
@@ -393,7 +405,7 @@ export class Poster {
     const b = el.box, useCut = el.cut && im.cut, pan = im.pan; if (el.inplace && !im.cut) return;
     if (el.rot) { const cx = b.x + b.w / 2, cy = b.y + b.h / 2; g.translate(cx, cy); g.rotate(el.rot * Math.PI / 180); g.translate(-cx, -cy); }
     let s, w, h, x, y, src;
-    if (el.inplace) { const f = im.src, fr = this.frameRect(im, b, f.width, f.height), fs = fr.s, fx = fr.x + dx, fy = fr.y, cb = im.cutBox;
+    if (el.inplace) { const f = im.src, fr = this.frameRect(im, b, f.width, f.height, el.full), fs = fr.s, fx = fr.x + dx, fy = fr.y, cb = im.cutBox;
       src = this.treated(im, 'cut', S.trFig || S.tr, PP); s = fs; x = fx + cb.x * fs; y = fy + cb.y * fs; w = cb.w * fs; h = cb.h * fs; }
     else if (useCut) { src = this.treated(im, 'cut', S.trFig || S.tr, PP);
       if (S.echo === 'copies') { // the whole group (person + copies) is fitted into the slot and centred, front copy last
@@ -401,7 +413,7 @@ export class Poster {
         s = Math.min(b.w / gw, b.h / gh) * .96 * pan.z; w = src.width * s; h = src.height * s; const gx = b.x + (b.w - gw * s) / 2, gy = b.y + (b.h - gh * s) / 2;
         x = gx + (fx < 0 ? N * -fx * w : 0) + pan.x * b.w + dx; y = gy + (fy < 0 ? N * -fy * h : 0) + pan.y * b.h; }
       else { s = Math.min(b.w / src.width, b.h / src.height) * pan.z; w = src.width * s; h = src.height * s; x = b.x + (b.w - w) / 2 + pan.x * b.w + dx; y = b.y + b.h - h + pan.y * b.h; } }
-    else { src = this.treated(im, 'frame', S.tr, PP); const fr = this.frameRect(im, b, src.width, src.height); s = fr.s; w = src.width * s; h = src.height * s; x = fr.x + dx; y = fr.y; }
+    else { src = this.treated(im, 'frame', S.tr, PP); const fr = this.frameRect(im, b, src.width, src.height, el.full); s = fr.s; w = src.width * s; h = src.height * s; x = fr.x + dx; y = fr.y; }
     const look = useCut || el.inplace ? (S.trFig || S.tr) : S.tr;
     if (useCut || el.inplace) this.figs.push({ idx, x, y, w, h, rot: el.rot || 0, box: b });
     if (!el.inplace) this.hits.push({ idx, box: b, layer: el.layer });

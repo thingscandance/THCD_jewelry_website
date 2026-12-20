@@ -7,8 +7,8 @@ const $ = id => document.getElementById(id);
 const P = new Poster();
 const S = {
   fmt: '4x5', layout: 'stack', mode: 'frame', font: 'anton', font2: 'barlow', info: 'space', labels: true, scatter: false, fx: .45, caps: true, customFont: null,
-  pal: { ...PALETTES.find(p => p.id === 'acid') }, palId: 'acid', tr: 'original', tstyle: 'mix', track: -0.01, lead: .04, side: false, grain: true, trFig: '', contour: 'off', contourColor: 'acc',
-  fit: 'person', autoFrame: true, outline: true, outlineColor: '#ffffff', outlineW: 12, contourW: 3, contourN: 5, contourGap: 1, ptOn: false, ptDark: '#0A0A08', ptMid: '#5F6F22', ptLight: '#E4F7A0', shadow: false, echo: '', echoN: 3, echoDir: 'auto', stretch: true, motion: 'build', loop: 6, bpm: 120, feel: 0, cycle: true, shotBeats: 2, seed: 1,
+  pal: { ...PALETTES.find(p => p.id === 'acid') }, palId: 'acid', tr: 'original', tstyle: 'mix', track: -0.01, lead: .04, side: false, grain: false, trFig: '', contour: 'off', contourColor: 'acc',
+  fit: 'auto', autoFrame: true, ghost: true, plates: true, block: false, outline: true, outlineColor: '#ffffff', outlineW: 12, contourW: 3, contourN: 5, contourGap: 1, ptOn: false, ptDark: '#0A0A08', ptMid: '#5F6F22', ptLight: '#E4F7A0', shadow: false, echo: '', echoN: 3, echoDir: 'auto', stretch: true, motion: 'build', loop: 6, bpm: 120, feel: 0, cycle: true, shotBeats: 2, seed: 1,
   images: [],
   text: { title: 'GRAVITY', name: '', sub: 'night session 01', lines: '21.11 | stairwell jumps\n22.11 | concrete gaps\n23.11 | no net, no lights', date: '21.11', time: '23:00', place: 'Tbilisi · Vake 14', footer: 'things can dance · thcd.monster' },
 };
@@ -38,7 +38,7 @@ function syncUI() {
   $('fit').value = S.fit; $('autoFrame').checked = S.autoFrame; $('echoN').value = S.echoN; $('echoDir').value = S.echoDir; $('outlineColor').value = S.outlineColor; $('outlineW').value = S.outlineW;
   const cc = S.contourColor || 'acc'; $('contourSel').value = cc[0] === '#' ? 'custom' : cc; $('contourHex').value = cc[0] === '#' ? cc : (cc === 'ink' ? S.pal.ink : cc === 'white' ? '#ffffff' : S.pal.acc);
   for (const k of ['contourW', 'contourN', 'contourGap']) $(k).value = S[k]; $('ptOn').checked = S.ptOn; for (const k of ['ptDark', 'ptMid', 'ptLight']) $(k).value = S[k];
-  for (const k of ['outline', 'shadow', 'cycle', 'stretch', 'side', 'grain', 'labels', 'scatter']) $(k).checked = S[k];
+  for (const k of ['outline', 'shadow', 'cycle', 'stretch', 'side', 'grain', 'labels', 'scatter', 'ghost', 'plates', 'block']) $(k).checked = S[k];
   $('fmtinfo').textContent = `${FORMATS[S.fmt][0]}×${FORMATS[S.fmt][1]} · ${FORMATS[S.fmt][2]}`;
   $('safewrap').hidden = S.fmt !== '9x16';
 }
@@ -79,7 +79,7 @@ $('caps').onchange = e => set('caps', e.target.checked);
 ['c_bg', 'c_ink', 'c_acc'].forEach(id => $(id).oninput = e => { S.pal[id.slice(2)] = e.target.value; S.palId = ''; syncUI(); rebuild(); });
 ['tr', 'trFig', 'contour', 'shotBeats', 'tstyle'].forEach(k => $(k).onchange = e => set(k, e.target.value));
 ['track', 'lead'].forEach(k => $(k).oninput = e => set(k, +e.target.value));
-['outline', 'shadow', 'cycle', 'stretch', 'side', 'grain', 'labels', 'scatter'].forEach(k => $(k).onchange = e => set(k, e.target.checked));
+['outline', 'shadow', 'cycle', 'stretch', 'side', 'grain', 'labels', 'scatter', 'ghost', 'plates', 'block'].forEach(k => $(k).onchange = e => set(k, e.target.checked));
 $('loop').onchange = e => set('loop', +e.target.value); $('feel').onchange = e => set('feel', +e.target.value);
 $('bpm').onchange = e => set('bpm', Math.max(60, Math.min(200, +e.target.value || 120)));
 $('seed').onclick = () => set('seed', S.seed + 1);
@@ -115,12 +115,14 @@ function tiles() {
 }
 let cutting = false;
 async function runCuts() {
-  if (cutting) return; cutting = true; const todo = () => S.images.filter(im => im.state === 'frame');
+  if (cutting) return; cutting = true;
+  // a photo whose cut-out failed is not retried outside cut mode, so a missing model does not reload on every change
+  const todo = () => S.images.filter(im => im.state === 'frame' && !(im.cutError && S.mode !== 'cut'));
   try { while (todo().length && (S.mode === 'cut' || S.autoFrame)) { const im = todo()[0], left = todo().length; im.state = 'busy'; tiles(); $('cutwrap').hidden = false;
       try { const r = await cutOut(im.src, (s, p) => { $('cuttxt').textContent = s; $('cutbar').style.width = Math.round((p || 0) * 100) + '%'; });
-        if (r && r.cutBox.w * r.cutBox.h > im.src.width * im.src.height * .01) { Object.assign(im, r); im.state = 'ready'; im.dist = null; P.forget(im.id); } else im.state = 'failed';
+        if (r && r.cutBox.w * r.cutBox.h > im.src.width * im.src.height * .01) { Object.assign(im, r); im.state = 'ready'; im.cutError = false; im.dist = null; P.forget(im.id); } else im.state = 'failed';
         $('cuttxt').textContent = `cut-out: ${left - 1} left`; }
-      catch (err) { console.error(err); im.state = 'frame'; $('cuttxt').textContent = `cut-out did not work here: ${String(err.message || err).slice(0, 120)}. You can drop PNGs that already have a transparent background.`; tiles(); break; }
+      catch (err) { console.error(err); im.state = 'frame'; im.cutError = true; $('cuttxt').textContent = `cut-out did not work here: ${String(err.message || err).slice(0, 120)}. You can drop PNGs that already have a transparent background.`; tiles(); break; }
       tiles(); rebuild(); }
     if (!todo().length) $('cutwrap').hidden = true; } finally { cutting = false; }
 }
