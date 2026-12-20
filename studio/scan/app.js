@@ -1,4 +1,4 @@
-import { setFps, setFormat, W, H, FPS, PW, PH, MODES, TRANSITIONS, TR_MASKED, DEFAULT_CUT, analyze, makePlan, srcIndex, Renderer, renderSound, trackSubject } from './engine.js';
+import { setFps, setFormat, W, H, FPS, PW, PH, MODES, TRANSITIONS, TR_MASKED, DEFAULT_CUT, analyze, makePlan, srcIndex, Renderer, renderSound, trackSubject, echoTrail } from './engine.js';
 import { encodeMP4, recordWebM, canMP4 } from './export.js';
 import { FigureMasks } from './mask.js';
 const masks = new FigureMasks(), masksB = new FigureMasks();
@@ -6,7 +6,7 @@ let clipB = null, lastB = null; const tracks = { A: null, B: null }; let autoSeg
 const cl = c => c === 'B' && clipB ? clipB : { video, proxies };
 const $ = s => document.querySelector(s), MAX = 20;
 let video = null, proxies = [], A = null, R = null, plan = null, segs = DEFAULT_CUT.map(s => [...s]), userAudio = null, playing = false, url = null;
-let logoImg = null; const KEY = 'thcd-scan-v29', GFX = ['brackets','cross','ruler','bars','temp','rec'], ids = ['format','bpm','speed','start','maskTh','thermal','vhs','echoLen','echoGain','palette','accent','endText','endTag','endSize','logoSize','endFontSel','hudFontSel','hudName','hudLines','hud','sound','cutGain','hudGain','subGain','musicGain','maskSize','maskQ','poolA','poolB',...GFX];
+let logoImg = null; const KEY = 'thcd-scan-v30', GFX = ['brackets','cross','ruler','bars','temp','rec'], ids = ['format','bpm','speed','start','maskTh','thermal','vhs','echoLen','echoGain','palette','accent','endText','endTag','endSize','logoSize','endFontSel','hudFontSel','hudName','hudLines','hud','sound','cutGain','hudGain','subGain','musicGain','maskSize','maskQ','poolA','poolB',...GFX];
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) { ids.forEach(k => { const e = $('#' + k); if (e && s[k] !== undefined) e.type === 'checkbox' ? e.checked = s[k] : e.value = s[k] === 'poster' ? 'invert' : s[k]; }); if (s.segs) segs = s.segs.map(g => g[0] === 'poster' ? ['invert', ...g.slice(1)] : g); } } catch (e) {}
 const save = () => { try { const s = { segs }; ids.forEach(k => { const e = $('#' + k); s[k] = e.type === 'checkbox' ? e.checked : e.value; }); localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
 let customFont = null; const weight = sel => { const v = $(sel).value; return v === 'custom' ? 400 : v.split('|')[0]; }, fam = sel => { const v = $(sel).value; if (v === 'custom') return customFont ? `"${customFont}", sans-serif` : 'sans-serif'; return `"${v.split('|')[1]}", sans-serif`; };
@@ -83,11 +83,15 @@ async function exportReel() {
   try { const mp4 = await canMP4(W, H); let audio = null; stopAudio();
     if ($('#sound').checked) audio = await renderSound(plan, soundOpt());
     const out = document.createElement('canvas'); out.width = W; out.height = H; const s = document.createElement('canvas'); s.width = W; s.height = H; const x = s.getContext('2d', { willReadFrequently: true }); const speed = +$('#speed').value, st = +$('#start').value;
-    const paint = async f => { const fr = plan.frames[f], i = si(f); const vv = cl(fr.clip).video; await seek(i / FPS + .001, vv); x.fillStyle = '#000'; x.fillRect(0, 0, W, H); cover(x, vv, vv.videoWidth, vv.videoHeight, W, H); if (TR_MASKED.includes(fr.tr) && fr.prev && fr.i < fr.trLen && fr.prevClip !== fr.clip && clipB) { const pv2 = cl(fr.prevClip).video; await seek(Math.min(i, cl(fr.prevClip).proxies.length - 1) / FPS + .001, pv2); pp.width = W; pp.height = H; const px2 = pp.getContext('2d'); px2.fillStyle = '#000'; px2.fillRect(0, 0, W, H); cover(px2, pv2, pv2.videoWidth, pv2.videoHeight, W, H); R.prevSrc = pp; } else R.prevSrc = null; R.paint(out, fr, f, i, s); if (f % 6 === 0) await new Promise(r => setTimeout(r)); return out; };
+    // echo trails at full size: past frames of the clip, kept from earlier in the render or fetched once
+    const hi = new Map(), keepHi = (key, from) => { let c = hi.get(key); if (!c) { c = document.createElement('canvas'); c.width = W; c.height = H; } c.getContext('2d').drawImage(from, 0, 0); hi.delete(key); hi.set(key, c); while (hi.size > 24) hi.delete(hi.keys().next().value); }; R.hiFrames = hi;
+    const paint = async f => { const fr = plan.frames[f], i = si(f); const vv = cl(fr.clip).video;
+      if (fr.mode === 'echo') { const c0 = fr.clip === 'B' && clipB ? 'B' : 'A', n0 = cl(c0).proxies.length; for (const ti of echoTrail(i, n0, R.opt)) { const key = c0 + ':' + ti; if (hi.has(key)) continue; await seek(ti / FPS + .001, vv); x.fillStyle = '#000'; x.fillRect(0, 0, W, H); cover(x, vv, vv.videoWidth, vv.videoHeight, W, H); keepHi(key, s); } }
+      await seek(i / FPS + .001, vv); x.fillStyle = '#000'; x.fillRect(0, 0, W, H); cover(x, vv, vv.videoWidth, vv.videoHeight, W, H); keepHi((fr.clip === 'B' && clipB ? 'B' : 'A') + ':' + i, s); if (TR_MASKED.includes(fr.tr) && fr.prev && fr.i < fr.trLen && fr.prevClip !== fr.clip && clipB) { const pv2 = cl(fr.prevClip).video; await seek(Math.min(i, cl(fr.prevClip).proxies.length - 1) / FPS + .001, pv2); pp.width = W; pp.height = H; const px2 = pp.getContext('2d'); px2.fillStyle = '#000'; px2.fillRect(0, 0, W, H); cover(px2, pv2, pv2.videoWidth, pv2.videoHeight, W, H); R.prevSrc = pp; } else R.prevSrc = null; R.paint(out, fr, f, i, s); if (f % 6 === 0) await new Promise(r => setTimeout(r)); return out; };
     const prog = p => { $('#bar').style.width = p * 100 + '%'; status(`rendering ${Math.round(p * 100)}%`); };
     const res = mp4 ? await encodeMP4(plan.frames.length, paint, audio, W, H, prog) : await recordWebM(plan.frames.length, paint, audio, W, H, prog);
     const a = document.createElement('a'); a.href = URL.createObjectURL(res.blob); a.download = `scan_reel.${res.type}`; document.body.append(a); a.click(); a.remove(); window.lastExport = res; status(`done: ${res.type.toUpperCase()}, ${(res.blob.size / 1e6).toFixed(1)} MB` + (mp4 ? '' : '. This browser has no H.264 encoder, so it saved a WebM; Chrome or Edge make an MP4.') + (res.audioMissing ? ' No sound in this file: this browser has no AAC encoder. Use Chrome or Edge.' : ''));
-  } catch (e) { console.error(e); status('Export failed: ' + e.message); } b.disabled = false; busy = false;
+  } catch (e) { console.error(e); status('Export failed: ' + e.message); } if (R) R.hiFrames = null; b.disabled = false; busy = false;
 }
 const onFile = f => { if (f && f.type.startsWith('video')) load(f); else status('Drop a video file.'); };
 $('#pick').onclick = () => $('#file').click(); $('#file').onchange = e => onFile(e.target.files[0]);
