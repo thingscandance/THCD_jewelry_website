@@ -161,6 +161,10 @@ body.arrived .boardnote{opacity:1;pointer-events:auto}
 .specs{display:grid;grid-template-columns:auto 1fr;gap:8px 22px;margin:0;font-size:13px;border-top:1px solid var(--edge);padding-top:18px}
 .specs dt{font:11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ash);padding-top:2px}
 .specs dd{margin:0}
+.hnote{margin-top:18px;border-top:1px solid var(--edge);padding-top:16px}
+.hnote .lab{font:11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ash);margin-bottom:8px}
+.hnote p{margin:0 0 8px;font-size:13px;line-height:1.55;color:#c9cecc;max-width:52ch}
+.hnote a{color:var(--bone)}
 .warn{font:11px var(--f-mono);color:var(--pink);min-height:16px}
 
 /* ---------- cart ---------- */
@@ -741,7 +745,10 @@ function openProduct(id){
    (p.real?'<div class="opt"><div class="lab">Quantity</div><div class="qty"><button type="button" id="qm" aria-label="One less">&minus;</button><output id="qv">1</output><button type="button" id="qp" aria-label="One more">+</button></div></div>':'')+
    '<div class="buy"><button class="add" type="button" id="addBtn"'+(p.real?'':' disabled')+'>'+(p.real?'Add to cart &middot; '+money(p.price):'Not available yet')+'</button></div>'+
    '<div class="warn" id="warn"></div>'+
-   (p.real?'<dl class="specs"><dt>Metal</dt><dd>Sterling silver 925</dd><dt>Made</dt><dd>Cast and finished by hand in Tbilisi</dd><dt>Ships</dt><dd>Made to order, 2&ndash;3 weeks</dd></dl>':'')+
+   (p.real?'<dl class="specs"><dt>Metal</dt><dd>Sterling silver 925</dd><dt>Made</dt><dd>Cast and finished by hand in Tbilisi</dd><dt>Ships</dt><dd>Made to order, 2&ndash;3 weeks</dd></dl>'+
+     '<div class="hnote"><div class="lab">Note</div><p>Every piece is carved, cast and finished by hand in Tbilisi, so no two are exactly alike.'+
+     (p.sizes?' If your size is in stock, you get the piece from the photos. If it is not, it is cast to order in your size: the form stays the same, but the branches, drips and surface may differ slightly from the photos.':' A piece made to order keeps the same form, but its lines and surface may differ slightly from the photos.')+
+     ' Each one has its own character.</p><p>Questions about your size or a piece? Write to me: <a href="mailto:marina.marbl@gmail.com">marina.marbl@gmail.com</a></p></div>':'')+
    '</div></div>';
   prod.hidden=false; prod.scrollTop=0; sc.style.overflow='hidden';
   prod.querySelectorAll('.thumbs button').forEach(b=>b.onclick=()=>{view=b.dataset.v; prod.querySelectorAll('.thumbs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
