@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Гадание · THCD</title>
+<meta name="claude:search" content="Гадание по книге для телефона, THCD, на русском и английском. Держишь палец на экране, серебро плавится, падает и застывает в 3D-фигуру. Концы фигуры указывают три строки на странице книги. Ниже скидка. Bibliomancy on a phone: a cast silver figure points at three lines of a book page.">
+<meta name="description" content="Гадание по книге. THCD, Тбилиси.">
+<meta name="theme-color" content="#000000">
+<base href="/shop/market/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="oracle.webp">
+<style>
+/* tokens are the ones used on thcd.monster and in STROBE */
+@font-face{font-family:"Geist";src:url(fonts/geist-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2190-2193,U+2212}
+@font-face{font-family:"Geist";src:url(fonts/geist-cyrillic-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Geist Mono";src:url(fonts/geist-mono-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2190-2193,U+2212}
+@font-face{font-family:"Geist Mono";src:url(fonts/geist-mono-cyrillic-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+:root{color-scheme:dark;--bone:#e9ecea;--ash:#8d9493;--edge:rgba(233,236,234,.24);--pink:#e61e9c;--sans:"Geist",system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,monospace;--x:18px;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:#000}
+body{margin:0;background:#000;color:var(--bone);font:300 17px/1.42 var(--sans);overflow-x:clip}
+body:not([data-s=read]){height:100svh;overflow:hidden;overscroll-behavior:none}
+a{color:inherit} button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--pink);outline-offset:4px}
+h1,h2,p,dl,dd{margin:0} [hidden]{display:none!important}
+.m{font:400 12px/1.35 var(--mono);letter-spacing:.02em;color:var(--ash);font-variant-numeric:tabular-nums}
+.m b{font-weight:400;color:var(--bone)} .m i{font-style:normal;color:var(--pink)}
+.big{font-weight:300;font-size:clamp(36px,11.2vw,54px);line-height:.94;letter-spacing:-.045em;text-transform:uppercase;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-s="ask">
+
+<style>
+#stage{position:relative;height:100svh;min-height:540px;max-width:620px;margin:0 auto;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+[data-s=read] #stage{touch-action:pan-y}
+#oracle{position:absolute;left:50%;top:calc(var(--st) + 5svh);height:min(62svh,132vw);aspect-ratio:1200/1340;transform:translateX(-50%) scale(calc(1 + var(--h,0)*.05));filter:brightness(calc(.72 + var(--h,0)*.75));background:url(oracle.webp) center/cover;transition:opacity .9s;pointer-events:none}
+[data-s=fall] #oracle,[data-s=melt] #oracle,[data-s=scan] #oracle,[data-s=read] #oracle{opacity:0;transition-duration:.35s}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hud{position:absolute;left:var(--x);right:var(--x);display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+.hud.t{top:calc(var(--st) + 16px)} .hud img{width:92px;display:block;margin:-4px 0 0 -4px}
+.hud .r{text-align:right}
+.hud nav{display:flex;gap:4px;margin:-14px -10px 0 0}.hud button{pointer-events:auto;min-height:44px;min-width:44px;padding:0 10px}
+.mk{position:absolute;width:13px;height:13px;border:1px solid var(--bone);opacity:.7;pointer-events:none}
+.mk::before,.mk::after{content:"";position:absolute;background:var(--bone)}
+.mk{border-radius:50%}.mk::before{left:-5px;right:-5px;top:5px;height:1px}.mk::after{top:-5px;bottom:-5px;left:5px;width:1px}
+#ruler{position:absolute;left:0;top:24svh;height:38svh;width:15px;opacity:.55;pointer-events:none;background:repeating-linear-gradient(#e9ecea 0 1px,transparent 1px 12px) 0 0/8px 100% no-repeat,repeating-linear-gradient(#e9ecea 0 1px,transparent 1px 60px) 0 0/15px 100% no-repeat}
+#mercury{position:absolute;left:0;bottom:0;width:3px;height:calc(var(--h,0)*100%);background:var(--pink)}
+#page{position:absolute;left:28px;right:var(--x);top:11.5%;height:54%;display:grid;grid-template-rows:repeat(20,minmax(0,1fr));opacity:0;transition:opacity .7s;pointer-events:none}
+#page p{display:block;align-self:center;font-size:clamp(12px,min(3.5vw,2.3svh),22px);line-height:1;letter-spacing:-.005em;white-space:nowrap;color:var(--bone)}
+#page span{opacity:.36;transition:opacity .8s,color .3s} #page span.in{opacity:1} #page span.hit{opacity:1;color:var(--pink);font-weight:500}
+[data-s=scan] #page,[data-s=read] #page{opacity:1} [data-s=read] #page span:not([class]){opacity:.22} [data-turn] #page,[data-turn] #marks{opacity:0!important;transition-duration:.25s}
+#scan{position:absolute;left:0;right:0;top:0;height:1px;background:var(--pink);box-shadow:0 0 18px 2px rgba(230,30,156,.75);opacity:0;pointer-events:none} [data-s=scan] #scan{opacity:1}
+#marks{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s} [data-s=scan] #marks,[data-s=read] #marks{opacity:1}
+#marks i{position:absolute;width:17px;height:17px;margin:-8.5px;border:1.5px solid var(--pink);border-radius:50%;opacity:0;transform:scale(2.6);transition:opacity .25s,transform .45s cubic-bezier(.2,.8,.2,1)} #marks i.on{opacity:1;transform:none}
+.say{position:absolute;left:var(--x);right:var(--x);bottom:calc(var(--sb) + 22px);transition:opacity .4s;pointer-events:none}
+#ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 18px;align-items:end}
+#ask .big{grid-column:1/-1}
+#ask .do{font-size:clamp(21px,6vw,27px);line-height:1.12;letter-spacing:-.025em;font-weight:400;max-width:15em;text-wrap:balance} #ask .then{margin-top:8px;font-size:15px;line-height:1.35;color:var(--ash);max-width:30ch}
+#touch{width:74px;height:74px;border-radius:50%;border:1px solid var(--bone);position:relative;display:block}
+#touch::before,#touch::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid var(--pink);animation:ring 2.4s infinite cubic-bezier(.2,.6,.3,1)}
+#touch::after{animation-delay:1.2s} #touch span{position:absolute;inset:27px;border-radius:50%;background:var(--bone)}
+@keyframes ring{from{transform:scale(1);opacity:1}to{transform:scale(1.75);opacity:0}}
+#heat{opacity:0;display:flex;justify-content:space-between;align-items:flex-end}
+#heat .n{font-weight:200;font-size:clamp(56px,18vw,88px);line-height:.8;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+#heat .m{text-align:right;font-size:13px} 
+[data-s=hold] #ask,[data-s=fall] #ask,[data-s=melt] #ask,[data-s=scan] #ask,[data-s=read] #ask{opacity:0}
+#heat .n{display:block} #heat #unit{display:block;text-align:left;margin-bottom:12px;color:var(--bone)} [data-s=hold] #heat,[data-s=fall] #heat,[data-s=scan] #heat{opacity:1} body:not([data-s=hold]) #phase{visibility:hidden} [data-s=read] #heat{transition:none} #deg small{font-size:.36em;letter-spacing:-.02em;color:var(--ash);margin-left:.12em}
+#told{opacity:0;display:grid;gap:10px}
+[data-s=read] #told{opacity:1;transition:opacity .6s}
+#phrase span{opacity:0;animation:word .5s forwards;animation-delay:calc(.15s + var(--i)*.55s)} #told .m:last-child{opacity:0;animation:word .8s forwards;animation-delay:2s} @keyframes word{from{opacity:0;filter:blur(7px)}to{opacity:1;filter:none}}
+@media (prefers-reduced-motion:reduce){#phrase span,#told .m:last-child{opacity:1}}
+#phrase{font-weight:300;font-size:clamp(19px,5.4vw,29px);line-height:1.14;letter-spacing:-.025em;display:grid;gap:.5em} #phrase span{display:block;text-wrap:pretty}
+#told .m{display:flex;justify-content:space-between;gap:10px;white-space:nowrap}
+</style>
+<main id="stage" aria-label="Держи палец на экране или пробел">
+  <div id="oracle" role="img" aria-label="Каменная голова под покрывалом, с глазами на щеках и на губах"></div>
+  <div id="page" aria-hidden="true"></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="scan" aria-hidden="true"></div><div id="marks" aria-hidden="true"></div>
+  <div id="ruler" aria-hidden="true"><span id="mercury"></span></div>
+  <div class="hud t"><img src="../../img/logo_white.png" alt="THCD" id="logo"><nav><button class="m" id="snd" aria-pressed="true"></button><button class="m" id="lang"></button></nav></div>
+  <section class="say" id="ask">
+    <h1 class="big" data-t="h">Гадание</h1>
+    <div><p class="do" data-t="ask">Нажми на экран и держи, чтобы расплавить серебро</p><p class="then" data-t="then">Задумай вопрос. Когда расплавится, веди пальцем.</p></div>
+    <span id="touch" aria-hidden="true"><span></span></span>
+  </section>
+  <div class="say" id="heat" aria-hidden="true"><span><span class="m" id="unit"></span><span class="n" id="deg">36</span></span><span class="m"><b id="phase"></b></span></div>
+  <section class="say" id="told" aria-live="polite">
+    <h2 id="phrase"></h2>
+    <p class="m"><b id="addr"></b><i>↓</i></p>
+  </section>
+</main>
+
+<style>
+#more{display:none;max-width:620px;margin:0 auto;padding:0 var(--x) calc(var(--sb) + 28px)}
+[data-s=read] #more{display:block}
+#more section{padding:34px 0 38px;border-top:1px solid var(--edge)}
+#more #why{padding:26px 0 32px;display:grid;gap:12px} #why h2{font-weight:300;font-size:26px;line-height:1.1;letter-spacing:-.035em;margin-bottom:2px} #why p:not(.m){font-size:17px;line-height:1.42;max-width:46ch} #why .m{margin-top:4px} #why .m a{display:inline-block;color:var(--bone);padding:10px 0;text-underline-offset:3px}
+</style>
+<div id="more">
+  <section id="why"><h2 data-t="whyH"></h2><p data-t="why1"></p><p class="m"><span data-t="src"></span> <a href="https://deleuze.cla.purdue.edu/lecture/lecture-01-19/" target="_blank" rel="noopener" data-t="srcLink"></a></p></section>
+
+<style>
+#gift{background:var(--pink);color:#000;margin:0 calc(var(--x)*-1);padding:22px var(--x) 20px!important;border:0!important}
+#gift .row{display:flex;justify-content:space-between;align-items:flex-end;gap:14px}
+#gift .n{font-weight:200;font-size:clamp(104px,34vw,168px);line-height:.74;letter-spacing:-.08em;margin-left:-6px}
+#gift .n small{font-size:.5em;letter-spacing:-.02em;vertical-align:.52em;margin-left:.1em}
+#gift .m{color:#000;font-size:13px;text-align:right} #gift p{font-size:19px;line-height:1.25;margin-top:24px;font-weight:400}
+</style>
+  <section id="gift"><div class="row"><span class="n"><span id="pct"></span><small>%</small></span><span class="m"><span id="clock"></span><br><span id="gno"></span></span></div><p data-t="gift"></p></section>
+
+<style>
+#pay{border:0!important;padding:26px 0 0!important;display:grid;gap:12px} #pay h2{font-weight:300;font-size:26px;line-height:1.1;letter-spacing:-.035em} #iban{font:400 clamp(15px,4.6vw,20px)/1.3 var(--mono);user-select:all;-webkit-user-select:all;overflow-wrap:anywhere}
+</style>
+  <section id="pay" hidden><h2 data-t="payH"></h2><p id="iban"></p><p class="m" id="payto"></p><button class="btn" id="copy"><span data-t="copy"></span></button><p class="m" data-t="payNote"></p></section>
+
+<style>
+#acts{display:grid;gap:10px;border:0!important;padding:24px 0 34px!important}
+.btn{min-height:56px;border:1px solid var(--bone);padding:0 18px;display:flex;align-items:center;justify-content:space-between;text-decoration:none;font-size:18px;letter-spacing:-.01em;text-align:left;width:100%}
+.btn.w{background:var(--bone);color:#000;font-weight:400}
+footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+footer a{padding:12px 0;margin:-12px 0}
+#card{position:fixed;inset:0;z-index:9;background:#000;display:none;grid-template-rows:minmax(0,1fr) auto;gap:14px;padding:calc(var(--st) + 14px) var(--x) calc(var(--sb) + 14px)}
+#card.on{display:grid} #card img{width:100%;height:100%;object-fit:contain;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+#card .f{display:grid;gap:10px;max-width:584px;width:100%;margin:0 auto} #card p{text-align:center}
+</style>
+  <section id="acts">
+    <button class="btn w" id="save"><span data-t="keep"></span></button>
+    <button class="btn" id="again"><span data-t="again"></span></button>
+    <a class="btn" href="../../shop.html"><span data-t="shop"></span><span class="m">thcd.monster</span></a>
+  </section>
+  <footer class="m"><span>THCD</span><a href="https://www.instagram.com/th_c_d/" target="_blank" rel="noopener">@th_c_d</a></footer>
+</div>
+<div id="card" role="dialog" aria-label="Картинка для сторис"><img id="cimg" alt=""><div class="f"><p class="m" data-t="save"></p><button class="btn w" id="share" hidden><span data-t="share"></span></button><button class="btn" id="close"><span data-t="back"></span></button></div></div>
+
+<script src="cast.js"></script>
+<script src="words.js"></script>
+<script src="pay.js"></script>
+<script src="market.js"></script>
+</body>
+</html>
