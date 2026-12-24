@@ -120,6 +120,12 @@ input[type=range]{width:100%; accent-color:var(--accent)} input[type=checkbox]{a
 .f{display:grid; grid-template-columns:92px 1fr; gap:10px; align-items:center} .f>span{color:var(--muted)} .f input[type=text]{font-size:16px; padding:5px 8px; width:96px} .f input.t[type=text]{width:100%} textarea.t{min-height:0; font-size:16px}
 .big{padding:12px; font-size:13px} #status,#pngstatus,#vstatus,#backstatus{min-height:1.5em; overflow-wrap:anywhere} #status.bad,#pngstatus.bad,#vstatus.bad,#backstatus.bad{color:var(--accent)} p{margin:0}
 @media (max-width:900px){ .page{gap:18px} .app{grid-template-columns:minmax(0,1fr)} .head{grid-template-columns:1fr; gap:14px} .title{font-size:17vw} .lede{font-size:18px} .head{gap:10px !important} .stagewin{position:sticky; top:0; z-index:5} #field{height:36svh} .hand #field,#field.framed{height:52svh} .btn{min-height:38px} .sl label{min-height:38px} .tools{gap:5px; padding:6px} .tools .btn{padding:7px 7px; letter-spacing:0} .hand .tools .btn{padding-inline:5px; font-size:11px} }
+/* one panel at a time, next to the picture */
+.tabs{display:flex} .tabs .btn{flex:1 1 auto; padding:9px 6px; letter-spacing:0; white-space:nowrap} .tabs .btn+.btn{border-left:0} .away{display:none !important}
+[data-panel=frame] .bar,[data-panel=background] .bar,[data-panel=effects] .bar,[data-panel=captions] .bar{display:none} .col{gap:0} .col .win{border-top:0} .col [data-panel] .bar{border-top:1px solid var(--edge)}
+.body>.looks{padding:0; border:0; gap:9px} #scenes{flex-wrap:wrap; overflow:visible} .mine{align-items:flex-start} #start .f>span{white-space:nowrap}
+@media (min-width:901px){ .head{align-items:center; grid-template-columns:auto minmax(0,1fr)} .title{font-size:clamp(48px,6.4vw,84px)} .lede{font-size:19px; justify-self:end; max-width:34em} .nav{padding-block:14px 10px} .page{gap:16px} .app{grid-template-columns:minmax(0,1fr) 420px} #start .body{display:flex; flex-flow:row wrap; align-items:center; justify-content:flex-start; gap:10px 16px; padding:10px} .ways{flex:0 0 auto} #start .ways .btn{padding:9px 13px} #typed{flex:1 1 220px} #start #sigil,#start #second{flex:0 1 auto} #start #howsigil{order:3} #start #sigil{display:flex; flex-direction:row; flex-wrap:wrap; gap:8px 14px; align-items:center} #start .f{display:flex; gap:10px} #start p{font-size:12px; max-width:62em} #start #text{display:block} .col{max-height:calc(100vh - 24px); overflow-y:auto; position:sticky; top:12px; scrollbar-width:thin} .tabs{position:sticky; top:0; z-index:6; background:var(--paper)} .stagewin{top:12px} #field{height:min(64vh,760px)} }
+@media (max-width:900px){ .col{min-height:62svh} .tabs .btn{padding:7px 3px; font-size:11px; border-bottom:0; border-inline-width:0 1px} .tabs{border-top:1px solid var(--edge)} .tabs .btn:last-child{border-right:0} .stagewin>.bar{height:24px} #field.framed{height:43svh !important} .hand #field{height:43svh} .app{gap:0} .tools .btn,.hand .tools .btn{font-size:11px; padding-inline:5px} .tools{gap:4px} #mine{flex-wrap:wrap} #mine #scenes{flex:1 1 100%} }
 </style>
 </head>
 <body>
@@ -150,15 +156,15 @@ input[type=range]{width:100%; accent-color:var(--accent)} input[type=checkbox]{a
     <section class="win stagewin">
       <div class="bar"><i></i><span>silver/field</span><span class="help" tabindex="0" role="button" aria-label="how to move the view">?<span class="tip" role="tooltip"><b>Mouse:</b> the wheel changes the size, turn shows the silver from the side. <b>Draw</b> on the field works when draw is on. <b>Phone:</b> two fingers to zoom and move. <b>Move:</b> press the word, the sigil, a picture or a caption and drag it. Its corners, the wheel, two fingers and the plus and minus change its size. Press the percentage to fit the whole word.</span></span><span class="r" id="count"></span></div>
       <div id="field"><canvas id="gl" aria-label="the text in silver"></canvas><svg id="axes" aria-hidden="true"></svg><svg id="sel" aria-hidden="true"></svg><p id="note" role="status" hidden></p><p id="hint" hidden>write here with a finger, a pen or a mouse</p><p id="nogl" hidden>This browser has no WebGL2, the tool needs it.</p><div class="seg zoom"><button class="btn" id="zout" type="button" aria-label="zoom out">&minus;</button><button class="btn" id="zv" type="button" title="fit to the field">100%</button><button class="btn" id="zin" type="button" aria-label="zoom in">+</button></div></div>
-      <div class="looks"><div class="which"><div class="seg" role="group" aria-label="what the effect changes"><button class="btn" type="button" data-tab="back">background</button><button class="btn" type="button" data-tab="silver">silver</button><button class="btn" type="button" data-tab="whole">everything</button></div><button class="btn" id="tosliders" type="button">sliders</button></div><span class="btn file" id="nopic">+ photo or video, then its effects<input id="backfile3" type="file" accept="image/*,video/*" multiple aria-label="photo or video for the background"></span><div class="mine" id="mine"><div class="row" id="scenes"><button class="btn" type="button" data-scene="none">none</button><button class="btn" type="button" data-scene="panels">panels</button><button class="btn" type="button" data-scene="stones">stones</button><button class="btn" type="button" data-scene="film">film</button><button class="btn" type="button" data-scene="negative">negative</button><button class="btn" type="button" data-scene="melt">melt</button><button class="btn" type="button" data-scene="broken">broken</button></div><button class="btn" id="savelook" type="button">save preset</button></div><form class="mine" id="naming" hidden><input class="t" id="lookname" type="text" maxlength="18" spellcheck="false" autocomplete="off" aria-label="name of the preset"><button class="btn main" type="submit">save</button><button class="btn" id="noname" type="button">cancel</button></form></div>
       <div class="row tools">
         <div class="seg" id="pens"><button class="btn" id="w" type="button">draw</button><button class="btn" id="r" type="button">turn</button><button class="btn" id="mv" type="button">move</button></div>
-        <button class="btn" id="undo" type="button">undo</button><button class="btn" id="clear" type="button">clear</button>
+        <button class="btn" id="undo" type="button" title="Ctrl Z">undo</button><button class="btn" id="redo" type="button" title="Ctrl Shift Z" hidden>redo</button><button class="btn" id="clear" type="button">clear</button>
         <span class="sp"></span><button class="btn" id="putback" type="button" title="put everything in this layout back in its place" hidden>put back</button><button class="btn" id="front" type="button">front</button><button class="btn" id="replay" type="button" title="play the growth">grow</button><button class="btn" id="play" type="button" title="play the video as it will be saved">play</button>
       </div>
     </section>
     <div class="col">
-      <section class="win">
+      <div class="tabs" id="tabs" role="tablist" aria-label="settings"><button class="btn" type="button" role="tab" data-open="frame">frame</button><button class="btn" type="button" role="tab" data-open="background">background</button><button class="btn" type="button" role="tab" data-open="silver">silver</button><button class="btn" type="button" role="tab" data-open="effects">effects</button><button class="btn" type="button" role="tab" data-open="captions">captions</button><button class="btn" type="button" role="tab" data-open="save">save</button></div>
+      <section class="win" data-panel="frame">
         <div class="bar"><i></i><span>silver/format</span></div>
         <div class="body">
           <div class="f"><span>frame</span><div class="seg tight"><button class="btn" type="button" data-fmt2="free">field</button><button class="btn" type="button" data-fmt2="9:16">9:16</button><button class="btn" type="button" data-fmt2="4:5">4:5</button><button class="btn" type="button" data-fmt2="1:1">1:1</button><button class="btn" type="button" data-fmt2="16:9">16:9</button></div></div>
@@ -166,7 +172,7 @@ input[type=range]{width:100%; accent-color:var(--accent)} input[type=checkbox]{a
           <div id="paperrow"><div class="f"><span>paper</span><div class="seg tight"><button class="btn" type="button" data-paper="black">black</button><button class="btn" type="button" data-paper="white">white</button><button class="btn" type="button" data-paper="grey">grey</button><button class="btn" type="button" data-paper="pink">pink</button></div></div></div>
         </div>
       </section>
-      <section class="win">
+      <section class="win" data-panel="background">
         <div class="bar"><i></i><span>silver/background</span></div>
         <div class="body">
           <div class="row"><span class="btn file">photos or video<input id="backfile" type="file" accept="image/*,video/*" multiple aria-label="photo or video for the background"></span><button class="btn" id="unback" type="button" hidden>remove all</button></div>
@@ -177,7 +183,7 @@ input[type=range]{width:100%; accent-color:var(--accent)} input[type=checkbox]{a
           <p class="muted">The file stays on your device.</p>
         </div>
       </section>
-      <section class="win" id="fontwin">
+      <section class="win" id="fontwin" data-panel="silver">
         <div class="bar"><i></i><span>silver/font</span></div>
         <div class="body">
           <div id="fonts"></div>
@@ -185,7 +191,7 @@ input[type=range]{width:100%; accent-color:var(--accent)} input[type=checkbox]{a
           <label class="f" id="stackrow"><span>word</span><span style="color:var(--ink)"><input id="stack" type="checkbox"> break it to fill the frame</span></label>
         </div>
       </section>
-      <section class="win">
+      <section class="win" data-panel="silver">
         <div class="bar"><i></i><span>silver/shape</span></div>
         <div class="body">
           <div class="f" id="which" hidden><span>shape of</span><div class="seg"><button class="btn" type="button" data-work="type">text</button><button class="btn" type="button" data-work="hand">drawing</button><button class="btn" type="button" data-work="sigil">sigil</button></div></div>
@@ -198,7 +204,7 @@ input[type=range]{width:100%; accent-color:var(--accent)} input[type=checkbox]{a
           <div class="row"><button class="btn" id="shuffle" type="button">shuffle</button><button class="btn" id="reset" type="button">reset</button></div>
         </div>
       </section>
-      <section class="win" id="posted">
+      <section class="win" id="posted" data-panel="captions">
         <div class="bar"><i></i><span>silver/captions</span></div>
         <div class="body">
           <label class="f"><span>captions</span><span style="color:var(--ink)"><input id="caps" type="checkbox"> add a headline and small text</span></label>
@@ -214,17 +220,16 @@ input[type=range]{width:100%; accent-color:var(--accent)} input[type=checkbox]{a
           </div>
         </div>
       </section>
-      <section class="win" id="fxwin">
+      <section class="win" id="fxwin" data-panel="effects">
         <div class="bar"><i></i><span>silver/effects</span></div>
         <div class="body">
-          <div class="seg wide"><button class="btn" type="button" data-tab="back">background</button><button class="btn" type="button" data-tab="silver">silver</button><button class="btn" type="button" data-tab="whole">everything</button></div>
+          <div class="looks"><div class="which"><div class="seg" role="group" aria-label="what the effect changes"><button class="btn" type="button" data-tab="back">background</button><button class="btn" type="button" data-tab="silver">silver</button><button class="btn" type="button" data-tab="whole">everything</button></div></div><span class="btn file" id="nopic">+ photo or video<input id="backfile3" type="file" accept="image/*,video/*" multiple aria-label="photo or video for the background"></span><div class="mine" id="mine"><div class="row" id="scenes"><button class="btn" type="button" data-scene="none">none</button><button class="btn" type="button" data-scene="panels">panels</button><button class="btn" type="button" data-scene="stones">stones</button><button class="btn" type="button" data-scene="film">film</button><button class="btn" type="button" data-scene="negative">negative</button><button class="btn" type="button" data-scene="melt">melt</button><button class="btn" type="button" data-scene="broken">broken</button></div><button class="btn" id="savelook" type="button">save preset</button></div><form class="mine" id="naming" hidden><input class="t" id="lookname" type="text" maxlength="18" spellcheck="false" autocomplete="off" aria-label="name of the preset"><button class="btn main" type="submit">save</button><button class="btn" id="noname" type="button">cancel</button></form></div>
           <p class="muted" id="fxnote"></p>
-          <span class="btn file" id="backnote" style="align-self:start">photos or video<input id="backfile2" type="file" accept="image/*,video/*" multiple aria-label="photo or video for the background"></span>
           <div class="sl" id="fxs"></div>
           <div class="row"><button class="btn" id="fxseed" type="button">shuffle</button><button class="btn" id="hold" type="button" hidden>freeze</button></div>
         </div>
       </section>
-      <section class="win">
+      <section class="win" data-panel="save">
         <div class="bar"><i></i><span>silver/video</span></div>
         <div class="body">
           <div class="f"><span>growth</span><div class="seg"><button class="btn" type="button" data-grow="off">off</button><button class="btn" type="button" data-grow="in">grow</button><button class="btn" type="button" data-grow="both">grow, back</button></div></div>
@@ -237,7 +242,7 @@ input[type=range]{width:100%; accent-color:var(--accent)} input[type=checkbox]{a
           <p id="vstatus" role="status"></p>
         </div>
       </section>
-      <section class="win">
+      <section class="win" data-panel="save">
         <div class="bar"><i></i><span>silver/blender</span></div>
         <div class="body">
           <div class="f"><span>format</span><div class="seg"><button class="btn on" type="button" data-fmt="glb">glb</button><button class="btn" type="button" data-fmt="obj">obj</button><button class="btn" type="button" data-fmt="stl">stl</button></div></div>
@@ -249,7 +254,7 @@ input[type=range]{width:100%; accent-color:var(--accent)} input[type=checkbox]{a
           <p class="muted" id="how">Blender: File, Import, glTF 2.0. Comes with a silver material.</p>
         </div>
       </section>
-      <section class="win">
+      <section class="win" data-panel="save">
         <div class="bar"><i></i><span>silver/cutout</span></div>
         <div class="body">
           <div class="f"><span>long side</span><div class="seg"><button class="btn on" type="button" data-wide="2048">2048 px</button><button class="btn" type="button" data-wide="4096">4096 px</button></div></div>
