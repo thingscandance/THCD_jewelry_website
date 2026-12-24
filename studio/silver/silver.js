@@ -175,7 +175,7 @@ function Stage(canvas, headURL) {
   const buf = (t, d) => { const b = gl.createBuffer(); gl.bindBuffer(t, b); gl.bufferData(t, d, gl.STATIC_DRAW); return b; };
   const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
   const im = new Image(); im.onload = () => { gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D); }; im.src = headURL;
-  let fig = null; const layer = [null, null];
+  let fig = null; const layer = [null, null, null];
   function load(m, k = 0) { fig = layer[k]; if (!m) { if (fig) { gl.deleteVertexArray(fig.o); fig.b.forEach(x => gl.deleteBuffer(x)); } layer[k] = null; return; }
     if (fig) { gl.deleteVertexArray(fig.o); fig.b.forEach(x => gl.deleteBuffer(x)); }
     const o = gl.createVertexArray(); gl.bindVertexArray(o); const v = buf(gl.ARRAY_BUFFER, m.data), S = 44;
@@ -183,16 +183,23 @@ function Stage(canvas, headURL) {
     const i = buf(gl.ELEMENT_ARRAY_BUFFER, m.index); fig = { o, b: [v, i], n: m.index.length, m }; layer[k] = fig;
   }
   function draw(s, w = canvas.width, h = canvas.height) {
-    gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(s.over ? gl.DEPTH_BUFFER_BIT : gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindTexture(gl.TEXTURE_2D, tex);
-    for (let k = 0; k < 2; k++) { fig = layer[k]; if (!fig) continue;
+    for (const k of s.layers || [0, 1]) { fig = layer[k]; if (!fig) continue;
       const fit = [s.px * 2 * h / w, s.px * 2], shift = [(s.sx || 0) * 2 * h / w, (s.sy || 0) * 2], floor = -9, cy = s.cy || 0;
-      const c = { uShift: shift, uFit: fit, uRoll: s.roll || 0, uRot: s.rot || 0, uTilt: s.tilt || 0, uG: Array.isArray(s.g) ? s.g[k] : s.g, uFloor: floor, uPh: s.ph || [0, 0, 0, 0], uWarp: s.warp || 0, uCy: cy, uCx: s.cx || 0, uPersp: s.persp || .16, uTime: s.time, uLiq: s.liq || 0, uAlpha: s.alpha ?? 1, uRough: 1, uHeadAmt: .22, uHeat: s.heat || 0, uMirror: s.mirror || 0, uExp: 1.45 };
+      const c = { uShift: shift, uFit: fit, uRoll: s.roll || 0, uRot: s.rot || 0, uTilt: s.tilt || 0, uG: Array.isArray(s.g) ? s.g[k] : s.g, uFloor: floor, uPh: s.ph || [0, 0, 0, 0], uWarp: s.warp || 0, uCy: cy, uCx: s.cx || 0, uPersp: s.persp || .16, uTime: s.time, uLiq: s.liq || 0, uAlpha: s.alpha ?? 1, uRough: 1, uHeadAmt: .22, uHeat: s.heat || 0, uMirror: s.mirror || 0, uExp: 1.45 * (s.dim ?? 1) };
       gl.enable(gl.DEPTH_TEST); gl.bindVertexArray(fig.o);
+      // only the silver below gets darker: flat, so that every place is counted once
+      if (s.over) { gl.blendFuncSeparate(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); for (let i = 0; i < 4; i++) { const a = (i + .5) * Math.PI / 2, q = .007; gl.clear(gl.DEPTH_BUFFER_BIT); set(P, { ...c, uFlip: 0, uPersp: 0, uAlpha: .25, uShift: [((s.sx || 0) + q * Math.cos(a)) * 2 * h / w, ((s.sy || 0) + q * Math.sin(a) - q * .8) * 2] }); gl.drawElements(gl.TRIANGLES, fig.n, gl.UNSIGNED_INT, 0); } gl.clear(gl.DEPTH_BUFFER_BIT); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
       set(P, { ...c, uFlip: 0 }); gl.drawElements(gl.TRIANGLES, fig.n, gl.UNSIGNED_INT, 0);
     }
   }
-  return { draw, load, gl, canvas };
+  // the same drawing, small and aside: only its pixels are needed
+  let aside = null; function pixels(s, w, h) {
+    if (!aside) aside = { f: gl.createFramebuffer(), c: gl.createRenderbuffer(), d: gl.createRenderbuffer(), w: 0, h: 0 }; gl.bindFramebuffer(gl.FRAMEBUFFER, aside.f);
+    if (aside.w !== w || aside.h !== h) { Object.assign(aside, { w, h }); for (const [b, f, at] of [[aside.c, gl.RGBA8, gl.COLOR_ATTACHMENT0], [aside.d, gl.DEPTH_COMPONENT16, gl.DEPTH_ATTACHMENT]]) { gl.bindRenderbuffer(gl.RENDERBUFFER, b); gl.renderbufferStorage(gl.RENDERBUFFER, f, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, b); } gl.bindRenderbuffer(gl.RENDERBUFFER, null); }
+    draw(s, w, h); const a = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, a); gl.bindFramebuffer(gl.FRAMEBUFFER, null); return a; }
+  return { draw, load, pixels, gl, canvas };
 }
 root.CAST = { rng, meshFrom, skin, Stage };
 })(typeof window !== 'undefined' ? window : self);

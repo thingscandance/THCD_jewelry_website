@@ -10,11 +10,18 @@ function finer(m) {
   for (let v = 0; v < n; v++) { const k = C[v]; if (k < 3) continue; const w = (.625 - (.375 + .25 * Math.cos(Math.PI * 2 / k)) ** 2) / k; for (let j = 0; j < 7; j++) { const q = j < 6 ? j : 10; O[v * 11 + q] = D[v * 11 + q] * (1 - k * w) + S[v * 7 + j] * w; } const o = v * 11, l = Math.hypot(O[o + 3], O[o + 4], O[o + 5]) || 1; O[o + 3] /= l; O[o + 4] /= l; O[o + 5] /= l; }
   const J = new Uint32Array(F * 12); for (let i = 0; i < F; i++) { const [a, b, c] = [I[i * 3], I[i * 3 + 1], I[i * 3 + 2]], x = n + id[i * 3], y = n + id[i * 3 + 1], z = n + id[i * 3 + 2]; J.set([a, x, z, x, b, y, z, y, c, x, y, z], i * 12); } return { ...m, thin: null, data: O, index: J };
 }
+// the second layer goes behind the first or in front of it, touching it
+function join(a, b, o) {
+  const A = a.data, B = b.data, span = D => { let lo = 1e9, hi = -1e9; for (let i = 2; i < D.length; i += 11) { if (D[i] < lo) lo = D[i]; if (D[i] > hi) hi = D[i]; } return [lo, hi]; }, [al, ah] = span(A), [bl, bh] = span(B), z = o.front ? ah - bl * o.r - .02 : al - bh * o.r + .02, data = new Float32Array(A.length + B.length), index = new Uint32Array(a.index.length + b.index.length), n = A.length / 11; data.set(A); data.set(B, A.length); index.set(a.index);
+  for (let i = A.length; i < data.length; i += 11) for (const q of [0, 6]) { data[i + q] = data[i + q] * o.r + o.x; data[i + q + 1] = data[i + q + 1] * o.r + o.y; data[i + q + 2] = data[i + q + 2] * o.r + z; }
+  for (let i = 0; i < b.index.length; i++) index[a.index.length + i] = b.index[i] + n; return { ...a, data, index, thin: null, tmax: Math.max(a.tmax || 0, b.tmax || 0) };
+}
 onmessage = e => {
-  const { id, caps, h, fine, out, k } = e.data;
+  const { id, caps, h, fine, out, k, more } = e.data;
   try {
     if (!fine) for (const c of caps) { c.ra = Math.max(c.ra, h * .6); c.rb = Math.max(c.rb, h * .6); }      // tips thinner than the grid would break into crumbs
     let m = fine ? CAST.skin(caps, h, k) : CAST.meshFrom(caps, h, false, k); if (fine) { point(m); for (let q = 0; q < (e.data.finer || 0); q++) m = finer(m); } if (!out) return postMessage({ id, m }, [m.data.buffer, m.index.buffer]);
+    if (more) { const n = CAST.skin(more.caps, more.h, more.k); point(n); m = join(m, n, more); }
     const file = SAVE[out.format](m, out); postMessage({ id, file, verts: m.data.length / 11, faces: m.index.length / 3 }, [file.buffer]);
   } catch (err) { postMessage({ id, error: String(err) }); }
 };

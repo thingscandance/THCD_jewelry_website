@@ -95,10 +95,10 @@ textarea{min-height:120px; resize:vertical; font-family:var(--f-ui); line-height
 .page{gap:32px}
 #field{position:relative; height:min(68vh,720px); background:#000 radial-gradient(ellipse at 50% 45%,#15171a,#000 72%); overflow:hidden}
 #gl{position:absolute; inset:0; width:100%; height:100%; display:block; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none}
-#hint,#nogl{position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; color:var(--muted); text-align:center; padding:24px}
-#axes{position:absolute; inset:0; width:100%; height:100%; pointer-events:none} #axes line{stroke:var(--accent); stroke-width:1; stroke-dasharray:3 9; opacity:.55}
+#hint{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:max-content; max-width:86%; padding:9px 13px; background:rgba(0,0,0,.72); color:var(--ink); text-align:center; pointer-events:none} #sinkrow{display:flex; gap:10px; align-items:center; color:var(--muted)} #sinkrow input{width:130px} .two #hint{top:8px; transform:translate(-50%,0)} #note{position:absolute; left:8px; right:8px; top:8px; padding:8px 11px; background:rgba(0,0,0,.8); border:1px solid var(--accent); color:var(--ink); text-align:center; pointer-events:none} #nogl{position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; color:var(--muted); text-align:center; padding:24px}
+#axes{position:absolute; inset:0; width:100%; height:100%; pointer-events:none} #sel{position:absolute; inset:0; width:100%; height:100%; pointer-events:none} #sel polygon{fill:none; stroke:var(--accent); stroke-width:1.5} #sel polygon.over{opacity:.55} #sel rect{fill:#000; stroke:var(--accent); stroke-width:1.5} .moves .zoom{opacity:1 !important; display:flex !important} #axes line{stroke:var(--accent); stroke-width:1; stroke-dasharray:3 9; opacity:.55}
 [data-tab] b{font-weight:400; color:var(--accent); margin-left:5px} #types .btn{font-size:15px; text-transform:none; letter-spacing:0; line-height:1.2} details summary{cursor:pointer; padding:9px 0; color:var(--ink)} details[open]{display:grid; gap:10px} details .btn{justify-self:start}
-.looks{display:grid; gap:6px; padding:8px; border-top:1px solid var(--edge)} .looks .which{display:flex; justify-content:space-between; gap:6px} .looks .which .btn{padding:7px 9px} #nopic{justify-self:start} #scenes{flex:1; min-width:0; flex-wrap:nowrap; overflow-x:auto; gap:5px; scrollbar-width:none} #scenes::-webkit-scrollbar{display:none} #scenes .btn{flex:none; padding:7px 9px}
+.looks{display:grid; gap:6px; padding:8px; border-top:1px solid var(--edge)} .looks .which{display:flex; justify-content:space-between; gap:6px} .looks .which .btn{padding:7px 9px} #nopic{justify-self:start} .mine{display:flex; gap:6px; min-width:0} .mine>.btn{flex:none; padding:7px 9px} .mine .t{flex:1; font-size:16px; padding:5px 9px} #scenes .kill{padding:7px 8px; margin-left:-6px; border-left:0} #scenes{flex:1; min-width:0; flex-wrap:nowrap; overflow-x:auto; gap:5px; scrollbar-width:none} #scenes::-webkit-scrollbar{display:none} #scenes .btn{flex:none; padding:7px 9px}
 @media (max-width:900px){ #field.framed{height:44svh !important} .looks{padding:6px; gap:5px} .looks .which .btn{padding:7px 6px; letter-spacing:0; font-size:11px; white-space:nowrap} .looks [data-tab] b{margin-left:3px} #fxwin .seg .btn{padding-inline:4px} }
 .lay{gap:5px} .lay .btn{padding-inline:9px}
 .with{display:flex; gap:7px; align-items:center} .with .t{flex:1; font-size:16px} .with .btn{padding:6px 7px; flex:none} .dot{width:30px; height:30px; border:1px solid var(--muted); border-radius:50%; position:relative; overflow:hidden; flex:none; background:linear-gradient(135deg,#fff 50%,#000 50%)} .dot input{position:absolute; inset:-8px; width:48px; height:48px; opacity:0; cursor:pointer} .dot:focus-within{outline:2px solid var(--accent); outline-offset:2px}
@@ -111,15 +111,15 @@ textarea{min-height:120px; resize:vertical; font-family:var(--f-ui); line-height
  .framed #gl{outline:1px solid var(--edge)}
 .zoom{position:absolute; right:8px; bottom:8px} .zoom .btn{background:#000; padding:5px 11px; user-select:none; -webkit-user-select:none; touch-action:manipulation} .zoom #zv{min-width:58px; padding-inline:6px}
 .tools{padding:8px; border-top:1px solid var(--edge)} .tools .sp{margin-left:auto}
-.seg{display:flex} .seg .btn+.btn{border-left:0} .seg.wide .btn{flex:1}
-#text{min-height:74px; font-size:16px}
+.seg{display:flex} .seg .btn+.btn{border-left:0} .seg.wide .btn{flex:1} .seg .btn[hidden]+.btn{border-left:1px solid var(--edge)}
+#text{min-height:46px; font-size:18px; padding:10px 12px; line-height:1.35; field-sizing:content} .ways{display:grid; grid-template-columns:repeat(3,1fr)} .ways .btn{display:flex; align-items:center; justify-content:center; gap:10px; padding:12px 8px; font-size:14px} .ways .btn+.btn{border-left:0} .ways .also{box-shadow:inset 0 -3px 0 var(--accent)} .ways svg{width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; flex:none} @media (min-width:901px){ #start .body{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:12px} #start #sigil{grid-template-columns:auto auto; justify-content:start} #start #sigil p{grid-column:1/3} #second{grid-column:1/3} .page{gap:22px} .title{font-size:clamp(64px,10vw,150px)} } @media (max-width:900px){ .ways .btn{flex-direction:column; gap:4px; padding:8px 2px; font-size:12px; letter-spacing:0} #start .body{padding:8px; gap:8px} #start .f{grid-template-columns:44px 1fr} #start #second{grid-template-columns:1fr; gap:5px} }
 #fonts{display:flex; flex-wrap:wrap; gap:6px} #fonts .btn{text-transform:none; font-size:14px; letter-spacing:0; padding:5px 10px}
 .file{display:inline-block; position:relative; overflow:hidden} .file input{position:absolute; inset:0; opacity:0; cursor:pointer} .file:focus-within{outline:2px solid var(--accent); outline-offset:2px}
 .sl{display:grid; gap:2px} .sl label{display:grid; grid-template-columns:92px 1fr; gap:10px; align-items:center; min-height:28px} .sl label>span{color:var(--muted)}
 input[type=range]{width:100%; accent-color:var(--accent)} input[type=checkbox]{accent-color:var(--accent)}
 .f{display:grid; grid-template-columns:92px 1fr; gap:10px; align-items:center} .f>span{color:var(--muted)} .f input[type=text]{font-size:16px; padding:5px 8px; width:96px} .f input.t[type=text]{width:100%} textarea.t{min-height:0; font-size:16px}
 .big{padding:12px; font-size:13px} #status,#pngstatus,#vstatus,#backstatus{min-height:1.5em; overflow-wrap:anywhere} #status.bad,#pngstatus.bad,#vstatus.bad,#backstatus.bad{color:var(--accent)} p{margin:0}
-@media (max-width:900px){ .page{gap:18px} .app{grid-template-columns:minmax(0,1fr)} .head{grid-template-columns:1fr; gap:14px} .title{font-size:23vw} .stagewin{position:sticky; top:0; z-index:5} #field{height:36svh} .hand #field,#field.framed{height:52svh} .btn{min-height:38px} .sl label{min-height:38px} .tools{gap:5px; padding:6px} .tools .btn{padding:7px 7px; letter-spacing:0} }
+@media (max-width:900px){ .page{gap:18px} .app{grid-template-columns:minmax(0,1fr)} .head{grid-template-columns:1fr; gap:14px} .title{font-size:17vw} .lede{font-size:18px} .head{gap:10px !important} .stagewin{position:sticky; top:0; z-index:5} #field{height:36svh} .hand #field,#field.framed{height:52svh} .btn{min-height:38px} .sl label{min-height:38px} .tools{gap:5px; padding:6px} .tools .btn{padding:7px 7px; letter-spacing:0} .hand .tools .btn{padding-inline:5px; font-size:11px} }
 </style>
 </head>
 <body>
@@ -132,15 +132,29 @@ input[type=range]{width:100%; accent-color:var(--accent)} input[type=checkbox]{a
     <h1 class="title">SILVER</h1>
     <p class="lede">Write a word or draw a symmetric sigil. It grows in silver over your photo or video, then goes to a clip or to Blender.</p>
   </header>
+  <section class="win" id="start">
+    <div class="bar"><i></i><span>silver/start here</span></div>
+    <div class="body">
+      <div class="ways" role="group" aria-label="what becomes silver"><button class="btn" type="button" data-mode="type"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19 9 5l6 14M5.2 14h7.6M21 11v8M21 15a3 3.6 0 1 1-6 0 3 3.6 0 1 1 6 0"/></svg>type text</button><button class="btn" type="button" data-mode="hand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17c3-9 6-11 7-8s-4 9-1 9 4-7 6-7-1 6 1 6 3-2 5-4"/></svg>draw by hand</button><button class="btn" type="button" data-mode="sigil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M12 6C6 6 4 10 7 13s5 1 5 5M12 6c6 0 8 4 5 7s-5 1-5 5"/></svg>draw a sigil</button></div>
+      <div id="typed"><textarea id="text" rows="1" maxlength="60" spellcheck="false" aria-label="text"></textarea></div>
+      <p id="byhand" class="muted" hidden>Write or draw right on the field below. Lift the pen between letters.</p>
+      <div id="sigil" class="body" style="padding:0" hidden>
+        <div class="f"><span>axes</span><div class="seg"><button class="btn" type="button" data-axes="1">1</button><button class="btn" type="button" data-axes="2">2</button><button class="btn" type="button" data-axes="3">3</button><button class="btn" type="button" data-axes="4">4</button><button class="btn" type="button" data-axes="5">5</button><button class="btn" type="button" data-axes="6">6</button><button class="btn" type="button" data-axes="8">8</button></div></div>
+        <button class="btn" id="random" type="button" style="align-self:start">random sigil</button>
+        <p class="muted">Draw on the field below, the mirrors repeat it. Close an outline, or start and end it on the axis, and it fills with holes.</p>
+      </div>
+      <div class="f" id="second"><span>second layer</span><div class="row"><div class="seg"><button class="btn" type="button" data-pair="">none</button><button class="btn" type="button" data-pair="type">text</button><button class="btn" type="button" data-pair="hand">drawing</button><button class="btn" type="button" data-pair="sigil">sigil</button></div><button class="btn" id="swap" type="button" hidden>swap front and back</button><label id="sinkrow" hidden><span>back one darker</span><input id="sink" type="range" min="0" max="0.85" step="0.05"></label></div></div>
+    </div>
+  </section>
   <div class="app">
     <section class="win stagewin">
-      <div class="bar"><i></i><span>silver/field</span><span class="help" tabindex="0" role="button" aria-label="how to move the view">?<span class="tip" role="tooltip"><b>Mouse:</b> wheel to zoom, right button to move, middle button to turn. <b>Phone:</b> two fingers to zoom and move. Press the percentage to fit the whole word.</span></span><span class="r" id="count"></span></div>
-      <div id="field"><canvas id="gl" aria-label="the text in silver"></canvas><svg id="axes" aria-hidden="true"></svg><p id="hint" hidden>write here with a finger, a pen or a mouse</p><p id="nogl" hidden>This browser has no WebGL2, the tool needs it.</p><div class="seg zoom"><button class="btn" id="zout" type="button" aria-label="zoom out">&minus;</button><button class="btn" id="zv" type="button" title="fit to the field">100%</button><button class="btn" id="zin" type="button" aria-label="zoom in">+</button></div></div>
-      <div class="looks"><div class="which"><div class="seg" role="group" aria-label="what the effect changes"><button class="btn" type="button" data-tab="back">background</button><button class="btn" type="button" data-tab="silver">silver</button><button class="btn" type="button" data-tab="whole">everything</button></div><button class="btn" id="tosliders" type="button">sliders</button></div><span class="btn file" id="nopic">+ photo or video, then its effects<input id="backfile3" type="file" accept="image/*,video/*" multiple aria-label="photo or video for the background"></span><div class="row" id="scenes"><button class="btn" type="button" data-scene="none">none</button><button class="btn" type="button" data-scene="panels">panels</button><button class="btn" type="button" data-scene="stones">stones</button><button class="btn" type="button" data-scene="film">film</button><button class="btn" type="button" data-scene="negative">negative</button><button class="btn" type="button" data-scene="melt">melt</button><button class="btn" type="button" data-scene="broken">broken</button></div></div>
+      <div class="bar"><i></i><span>silver/field</span><span class="help" tabindex="0" role="button" aria-label="how to move the view">?<span class="tip" role="tooltip"><b>Mouse:</b> the wheel changes the size, turn shows the silver from the side. <b>Draw</b> on the field works when draw is on. <b>Phone:</b> two fingers to zoom and move. <b>Move:</b> press the word, the sigil, a picture or a caption and drag it. Its corners, the wheel, two fingers and the plus and minus change its size. Press the percentage to fit the whole word.</span></span><span class="r" id="count"></span></div>
+      <div id="field"><canvas id="gl" aria-label="the text in silver"></canvas><svg id="axes" aria-hidden="true"></svg><svg id="sel" aria-hidden="true"></svg><p id="note" role="status" hidden></p><p id="hint" hidden>write here with a finger, a pen or a mouse</p><p id="nogl" hidden>This browser has no WebGL2, the tool needs it.</p><div class="seg zoom"><button class="btn" id="zout" type="button" aria-label="zoom out">&minus;</button><button class="btn" id="zv" type="button" title="fit to the field">100%</button><button class="btn" id="zin" type="button" aria-label="zoom in">+</button></div></div>
+      <div class="looks"><div class="which"><div class="seg" role="group" aria-label="what the effect changes"><button class="btn" type="button" data-tab="back">background</button><button class="btn" type="button" data-tab="silver">silver</button><button class="btn" type="button" data-tab="whole">everything</button></div><button class="btn" id="tosliders" type="button">sliders</button></div><span class="btn file" id="nopic">+ photo or video, then its effects<input id="backfile3" type="file" accept="image/*,video/*" multiple aria-label="photo or video for the background"></span><div class="mine" id="mine"><div class="row" id="scenes"><button class="btn" type="button" data-scene="none">none</button><button class="btn" type="button" data-scene="panels">panels</button><button class="btn" type="button" data-scene="stones">stones</button><button class="btn" type="button" data-scene="film">film</button><button class="btn" type="button" data-scene="negative">negative</button><button class="btn" type="button" data-scene="melt">melt</button><button class="btn" type="button" data-scene="broken">broken</button></div><button class="btn" id="savelook" type="button">save preset</button></div><form class="mine" id="naming" hidden><input class="t" id="lookname" type="text" maxlength="18" spellcheck="false" autocomplete="off" aria-label="name of the preset"><button class="btn main" type="submit">save</button><button class="btn" id="noname" type="button">cancel</button></form></div>
       <div class="row tools">
-        <div class="seg" id="pens"><button class="btn" id="w" type="button">write</button><button class="btn" id="r" type="button">turn</button></div>
+        <div class="seg" id="pens"><button class="btn" id="w" type="button">draw</button><button class="btn" id="r" type="button">turn</button><button class="btn" id="mv" type="button">move</button></div>
         <button class="btn" id="undo" type="button">undo</button><button class="btn" id="clear" type="button">clear</button>
-        <span class="sp"></span><button class="btn" id="front" type="button">front</button><button class="btn" id="replay" type="button" title="play the growth">grow</button><button class="btn" id="play" type="button" title="play the video as it will be saved">play</button>
+        <span class="sp"></span><button class="btn" id="putback" type="button" title="put everything in this layout back in its place" hidden>put back</button><button class="btn" id="front" type="button">front</button><button class="btn" id="replay" type="button" title="play the growth">grow</button><button class="btn" id="play" type="button" title="play the video as it will be saved">play</button>
       </div>
     </section>
     <div class="col">
@@ -163,22 +177,12 @@ input[type=range]{width:100%; accent-color:var(--accent)} input[type=checkbox]{a
           <p class="muted">The file stays on your device.</p>
         </div>
       </section>
-      <section class="win">
-        <div class="bar"><i></i><span>silver/text</span></div>
+      <section class="win" id="fontwin">
+        <div class="bar"><i></i><span>silver/font</span></div>
         <div class="body">
-          <div class="seg wide"><button class="btn" type="button" data-mode="type">type</button><button class="btn" type="button" data-mode="hand">by hand</button><button class="btn" type="button" data-mode="sigil">sigil</button></div>
-          <div id="typed" class="body" style="padding:0">
-            <textarea id="text" rows="2" maxlength="60" spellcheck="false" aria-label="text"></textarea>
-            <div id="fonts"></div>
-            <span class="btn file" style="align-self:start">your font file<input id="own" type="file" accept=".ttf,.otf,.woff,.woff2" aria-label="your font file"></span>
-          </div>
+          <div id="fonts"></div>
+          <span class="btn file" style="align-self:start">your font file<input id="own" type="file" accept=".ttf,.otf,.woff,.woff2" aria-label="your font file"></span>
           <label class="f" id="stackrow"><span>word</span><span style="color:var(--ink)"><input id="stack" type="checkbox"> break it to fill the frame</span></label>
-          <div id="sigil" class="body" style="padding:0" hidden>
-            <div class="f"><span>axes</span><div class="seg"><button class="btn" type="button" data-axes="1">1</button><button class="btn" type="button" data-axes="2">2</button><button class="btn" type="button" data-axes="3">3</button><button class="btn" type="button" data-axes="4">4</button><button class="btn" type="button" data-axes="5">5</button><button class="btn" type="button" data-axes="6">6</button><button class="btn" type="button" data-axes="8">8</button></div></div>
-            <button class="btn" id="random" type="button" style="align-self:start">random sigil</button>
-            <p class="muted">Close an outline, or start and end it on the axis, and it fills with holes.</p>
-          </div>
-          <p id="byhand" class="muted" hidden>Lift the pen between letters. Turn shows the model from the side.</p>
         </div>
       </section>
       <section class="win">

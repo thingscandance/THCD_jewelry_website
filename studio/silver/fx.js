@@ -168,7 +168,7 @@ function make(gl, rng) {
     [[A, 0, 'uA'], [B, 1, 'uB'], [C, 2, 'uC']].forEach(([x, i, n]) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); gl.uniform1i(U[n], i); }); gl.activeTexture(gl.TEXTURE1); gl.generateMipmap(gl.TEXTURE_2D); gl.activeTexture(gl.TEXTURE0);
     gl.uniform1fv(U.uF, f); gl.uniform1fv(U.uW, whole); gl.uniform2f(U.uR, w, h); gl.uniform4fv(U.uP, dat); gl.uniform1iv(U.uN, [0, L.length]); gl.uniform1f(U.uT, t); gl.uniform1f(U.uHas, 1); gl.uniform1f(U.uMid, o.mid); gl.uniform1f(U.uOp, o.op); gl.uniform1f(U.uStill, o.still ? 1 : 0); gl.uniform1i(U.uMode, MODES.indexOf(o.mode)); gl.uniform3f(U.uPaper, ...o.paper); gl.uniform1f(U.uSeed, o.seed);
     gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null); gl.bindTexture(gl.TEXTURE_2D, none); }
-  return { load, drop, frame };
+  return { load, drop, frame, boxes: type.boxes };
 }
 root.FX = { make, LAYER, WHOLE, MODES };
 })(window);
