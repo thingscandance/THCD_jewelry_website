@@ -134,7 +134,8 @@ function meshFrom(caps, h = .0165, fine) {
 /* ---------- 3. drawing ---------- */
 const LIGHT = `
 uniform sampler2D uHead; uniform float uHeadAmt,uHeat,uExp;
-float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+// whole numbers only: every phone gets the same value, so neighbouring cells always agree
+float h3(vec3 p){uvec3 q=uvec3(ivec3(p)+8192)*uvec3(1597334673u,3812015801u,2798796415u);uint n=(q.x^q.y^q.z)*1597334673u;n^=n>>15;n*=2246822519u;return float(n>>8)/16777216.;}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*f*(f*(f*6.-15.)+10.);
  return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float box(vec3 d,vec3 c,vec3 u,vec3 v,vec2 s,float e){float w=dot(d,c);if(w<=0.)return 0.;vec2 p=vec2(dot(d,u),dot(d,v))/w;p=abs(p)-s;return smoothstep(e,-e,p.x)*smoothstep(e,-e,p.y);}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="SILVER: write a word by hand or type it, it grows in silver with claws and a net. Export the model to Blender. Runs in your browser. THCD video_studio.">
+<meta name="description" content="SILVER: write a word by hand or type it, or draw a symmetric sigil, it grows in silver with claws and a net. Put a photo or a video behind it, add effects, save a clip. Export the model to Blender. Runs in your browser. THCD video_studio.">
 <title>SILVER · THCD video_studio</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -27,6 +27,21 @@
 @font-face{font-family:"Caveat";font-weight:400;font-display:swap;src:url(fonts/caveat-400-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:"Caveat";font-weight:400;font-display:swap;src:url(fonts/caveat-400-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"UnifrakturMaguntia";font-display:swap;src:url(fonts/unifraktur-400-latin.woff2) format("woff2")}
+@font-face{font-family:"Dela Gothic One";font-weight:400;font-display:swap;src:url(fonts/dela-gothic-one-400-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Dela Gothic One";font-weight:400;font-display:swap;src:url(fonts/dela-gothic-one-400-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Cormorant";font-weight:300;font-display:swap;src:url(fonts/cormorant-300-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Cormorant";font-weight:300;font-display:swap;src:url(fonts/cormorant-300-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Tektur";font-weight:400;font-display:swap;src:url(fonts/tektur-400-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Tektur";font-weight:400;font-display:swap;src:url(fonts/tektur-400-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Ruslan Display";font-weight:400;font-display:swap;src:url(fonts/ruslan-display-400-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Ruslan Display";font-weight:400;font-display:swap;src:url(fonts/ruslan-display-400-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Unbounded";font-weight:800;font-display:swap;src:url(fonts/unbounded-800-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Unbounded";font-weight:800;font-display:swap;src:url(fonts/unbounded-800-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Sofia Sans Extra Condensed";font-weight:800;font-display:swap;src:url(fonts/sofia-xc-800-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Sofia Sans Extra Condensed";font-weight:800;font-display:swap;src:url(fonts/sofia-xc-800-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Doto Dots";font-weight:700;font-display:swap;src:url(fonts/doto-dots-latin.woff2) format("woff2")}
+@font-face{font-family:"Handjet Dots";font-weight:400;font-display:swap;src:url(fonts/handjet-dots-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Handjet Pixel";font-weight:400;font-display:swap;src:url(fonts/handjet-pixel-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:"Doto";font-weight:900;font-display:swap;src:url(fonts/doto-900-latin.woff2) format("woff2")}
 
 :root{
@@ -80,6 +95,19 @@ textarea{min-height:120px; resize:vertical; font-family:var(--f-ui); line-height
 #field{position:relative; height:min(68vh,720px); background:#000 radial-gradient(ellipse at 50% 45%,#15171a,#000 72%); overflow:hidden}
 #gl{position:absolute; inset:0; width:100%; height:100%; display:block; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none}
 #hint,#nogl{position:absolute; inset:0; display:grid; place-items:center; pointer-events:none; color:var(--muted); text-align:center; padding:24px}
+#axes{position:absolute; inset:0; width:100%; height:100%; pointer-events:none} #axes line{stroke:var(--accent); stroke-width:1; stroke-dasharray:3 9; opacity:.55}
+[data-tab] b{font-weight:400; color:var(--accent); margin-left:5px} #types .btn{font-size:15px; text-transform:none; letter-spacing:0; line-height:1.2} details summary{cursor:pointer; padding:9px 0; color:var(--ink)} details[open]{display:grid; gap:10px} details .btn{justify-self:start}
+.looks{display:flex; gap:6px; align-items:center; padding:8px; border-top:1px solid var(--edge)} .looks select{width:auto; flex:none; padding:7px 6px; font:12px "Geist Mono",ui-monospace,monospace; color:var(--ink)} #scenes{flex:1; min-width:0; flex-wrap:nowrap; overflow-x:auto; gap:5px; scrollbar-width:none} #scenes::-webkit-scrollbar{display:none} #scenes .btn{flex:none; padding:7px 9px}
+@media (max-width:900px){ #field.framed{height:48svh !important} .looks{padding:6px} }
+.lay{gap:5px} .lay .btn{padding-inline:9px}
+.with{display:flex; gap:7px; align-items:center} .with .t{flex:1; font-size:16px} .with .btn{padding:6px 7px; flex:none} .dot{width:30px; height:30px; border:1px solid var(--muted); border-radius:50%; position:relative; overflow:hidden; flex:none; background:linear-gradient(135deg,#fff 50%,#000 50%)} .dot input{position:absolute; inset:-8px; width:48px; height:48px; opacity:0; cursor:pointer} .dot:focus-within{outline:2px solid var(--accent); outline-offset:2px}
+#thumbs{display:flex; flex-wrap:wrap; gap:6px} .thumb{position:relative; width:64px; height:64px; border:1px solid var(--edge)} .thumb.on{border-color:var(--accent)} .thumb button{all:unset; cursor:pointer; display:block} .thumb canvas{width:62px; height:62px; display:block} .thumb button:last-child{position:absolute; top:0; right:0; width:26px; height:26px; text-align:center; line-height:24px; background:rgba(0,0,0,.7); color:#fff} .thumb button:focus-visible{outline:2px solid var(--accent)}
+.t{width:100%; min-width:0; background:#000; color:var(--ink); border:1px solid var(--edge); padding:9px; font:inherit; resize:vertical}
+/* over a poster the zoom steps back; on a touch screen it shows only when zoomed */
+.framed .zoom{opacity:.25; transition:opacity .15s} .framed .zoom:hover,.framed .zoom:focus-within,.framed.zoomed .zoom{opacity:1} @media (hover:none){ .framed:not(.zoomed) .zoom{display:none} }
+#backstatus:empty{display:none} .tight .btn{padding-inline:8px} @media (max-width:900px){ .tight .btn{padding-inline:5px; letter-spacing:0} }
+@media (min-width:901px){ .stagewin{position:sticky; top:16px; z-index:5} }
+ .framed #gl{outline:1px solid var(--edge)}
 .zoom{position:absolute; right:8px; bottom:8px} .zoom .btn{background:#000; padding:5px 11px; user-select:none; -webkit-user-select:none; touch-action:manipulation} .zoom #zv{min-width:58px; padding-inline:6px}
 .tools{padding:8px; border-top:1px solid var(--edge)} .tools .sp{margin-left:auto}
 .seg{display:flex} .seg .btn+.btn{border-left:0} .seg.wide .btn{flex:1}
@@ -88,9 +116,9 @@ textarea{min-height:120px; resize:vertical; font-family:var(--f-ui); line-height
 .file{display:inline-block; position:relative; overflow:hidden} .file input{position:absolute; inset:0; opacity:0; cursor:pointer} .file:focus-within{outline:2px solid var(--accent); outline-offset:2px}
 .sl{display:grid; gap:2px} .sl label{display:grid; grid-template-columns:92px 1fr; gap:10px; align-items:center; min-height:28px} .sl label>span{color:var(--muted)}
 input[type=range]{width:100%; accent-color:var(--accent)} input[type=checkbox]{accent-color:var(--accent)}
-.f{display:grid; grid-template-columns:92px 1fr; gap:10px; align-items:center} .f>span{color:var(--muted)} .f input[type=text]{font-size:16px; padding:5px 8px; width:96px}
-.big{padding:12px; font-size:13px} #status{min-height:1.5em; overflow-wrap:anywhere} #status.bad{color:var(--accent)} p{margin:0}
-@media (max-width:900px){ .page{gap:18px} .app{grid-template-columns:minmax(0,1fr)} .head{grid-template-columns:1fr; gap:14px} .title{font-size:23vw} .stagewin{position:sticky; top:0; z-index:5} #field{height:36svh} .hand #field{height:52svh} .btn{min-height:38px} .sl label{min-height:38px} .tools{gap:6px; padding:6px} .tools .btn{padding:7px 9px} }
+.f{display:grid; grid-template-columns:92px 1fr; gap:10px; align-items:center} .f>span{color:var(--muted)} .f input[type=text]{font-size:16px; padding:5px 8px; width:96px} .f input.t[type=text]{width:100%} textarea.t{min-height:0; font-size:16px}
+.big{padding:12px; font-size:13px} #status,#pngstatus,#vstatus,#backstatus{min-height:1.5em; overflow-wrap:anywhere} #status.bad,#pngstatus.bad,#vstatus.bad,#backstatus.bad{color:var(--accent)} p{margin:0}
+@media (max-width:900px){ .page{gap:18px} .app{grid-template-columns:minmax(0,1fr)} .head{grid-template-columns:1fr; gap:14px} .title{font-size:23vw} .stagewin{position:sticky; top:0; z-index:5} #field{height:36svh} .hand #field,#field.framed{height:52svh} .btn{min-height:38px} .sl label{min-height:38px} .tools{gap:5px; padding:6px} .tools .btn{padding:7px 7px; letter-spacing:0} }
 </style>
 </head>
 <body>
@@ -101,27 +129,53 @@ input[type=range]{width:100%; accent-color:var(--accent)} input[type=checkbox]{a
   </nav>
   <header class="head">
     <h1 class="title">SILVER</h1>
-    <p class="lede">Write a word by hand or type it. It grows in silver, then goes to Blender.</p>
+    <p class="lede">Write a word or draw a symmetric sigil. It grows in silver over your photo or video, then goes to a clip or to Blender.</p>
   </header>
   <div class="app">
     <section class="win stagewin">
       <div class="bar"><i></i><span>silver/field</span><span class="help" tabindex="0" role="button" aria-label="how to move the view">?<span class="tip" role="tooltip"><b>Mouse:</b> wheel to zoom, right button to move, middle button to turn. <b>Phone:</b> two fingers to zoom and move. Press the percentage to fit the whole word.</span></span><span class="r" id="count"></span></div>
-      <div id="field"><canvas id="gl" aria-label="the text in silver"></canvas><p id="hint" hidden>write here with a finger, a pen or a mouse</p><p id="nogl" hidden>This browser has no WebGL2, the tool needs it.</p><div class="seg zoom"><button class="btn" id="zout" type="button" aria-label="zoom out">&minus;</button><button class="btn" id="zv" type="button" title="fit to the field">100%</button><button class="btn" id="zin" type="button" aria-label="zoom in">+</button></div></div>
+      <div id="field"><canvas id="gl" aria-label="the text in silver"></canvas><svg id="axes" aria-hidden="true"></svg><p id="hint" hidden>write here with a finger, a pen or a mouse</p><p id="nogl" hidden>This browser has no WebGL2, the tool needs it.</p><div class="seg zoom"><button class="btn" id="zout" type="button" aria-label="zoom out">&minus;</button><button class="btn" id="zv" type="button" title="fit to the field">100%</button><button class="btn" id="zin" type="button" aria-label="zoom in">+</button></div></div>
+      <div class="looks"><select id="onwhat" aria-label="what the effect changes"><option value="whole">everything</option><option value="back">background</option><option value="silver">silver</option></select><div class="row" id="scenes"><button class="btn" type="button" data-scene="none">none</button><button class="btn" type="button" data-scene="panels">panels</button><button class="btn" type="button" data-scene="stones">stones</button><button class="btn" type="button" data-scene="film">film</button><button class="btn" type="button" data-scene="negative">negative</button><button class="btn" type="button" data-scene="melt">melt</button><button class="btn" type="button" data-scene="broken">broken</button></div></div>
       <div class="row tools">
         <div class="seg" id="pens"><button class="btn" id="w" type="button">write</button><button class="btn" id="r" type="button">turn</button></div>
         <button class="btn" id="undo" type="button">undo</button><button class="btn" id="clear" type="button">clear</button>
-        <span class="sp"></span><button class="btn" id="front" type="button">front</button><button class="btn" id="replay" type="button">replay</button>
+        <span class="sp"></span><button class="btn" id="front" type="button">front</button><button class="btn" id="replay" type="button" title="play the growth">grow</button><button class="btn" id="play" type="button" title="play the video as it will be saved">play</button>
       </div>
     </section>
     <div class="col">
       <section class="win">
+        <div class="bar"><i></i><span>silver/format</span></div>
+        <div class="body">
+          <div class="f"><span>frame</span><div class="seg tight"><button class="btn" type="button" data-fmt2="free">field</button><button class="btn" type="button" data-fmt2="9:16">9:16</button><button class="btn" type="button" data-fmt2="4:5">4:5</button><button class="btn" type="button" data-fmt2="1:1">1:1</button><button class="btn" type="button" data-fmt2="16:9">16:9</button></div></div>
+          <div class="f"><span>layout</span><div class="row lay"><button class="btn" type="button" data-post="off">off</button><button class="btn" type="button" data-post="cover">cover</button><button class="btn" type="button" data-post="cinema">cinema</button><button class="btn" type="button" data-post="window">window</button><button class="btn" type="button" data-post="split">split</button><button class="btn" type="button" data-post="strip">strip</button><button class="btn" type="button" data-post="sheet">sheet</button><button class="btn" type="button" data-post="side">side</button></div></div>
+          <div id="paperrow"><div class="f"><span>paper</span><div class="seg tight"><button class="btn" type="button" data-paper="black">black</button><button class="btn" type="button" data-paper="white">white</button><button class="btn" type="button" data-paper="grey">grey</button><button class="btn" type="button" data-paper="pink">pink</button></div></div></div>
+        </div>
+      </section>
+      <section class="win">
+        <div class="bar"><i></i><span>silver/background</span></div>
+        <div class="body">
+          <div class="row"><span class="btn file">photos or video<input id="backfile" type="file" accept="image/*,video/*" multiple aria-label="photo or video for the background"></span><button class="btn" id="unback" type="button" hidden>remove all</button></div>
+          <div id="thumbs" hidden></div>
+          <p id="backstatus" role="status"></p>
+          <div class="sl" id="backset" hidden><label><span>size</span><input type="range" data-c="zoom" min="1" max="4" step="0.02"></label><label><span>left, right</span><input type="range" data-c="x" min="-1" max="1" step="0.02"></label><label><span>down, up</span><input type="range" data-c="y" min="-1" max="1" step="0.02"></label><label><span>darker</span><input type="range" data-c="dim" min="0" max="0.95" step="0.05"></label><label><span>drift</span><input type="range" data-c="drift" min="0" max="1" step="0.05"></label><label><span>in the metal</span><input type="range" data-c="mirror" min="0" max="1" step="0.05"></label></div>
+          <details id="toneset" hidden><summary>colour correction</summary><div class="sl" id="tones"><label><span>exposure</span><input type="range" data-tone="0" min="-1" max="1" step="0.02"></label><label><span>contrast</span><input type="range" data-tone="1" min="-1" max="1" step="0.02"></label><label><span>saturation</span><input type="range" data-tone="2" min="-1" max="1" step="0.02"></label><label><span>cold, warm</span><input type="range" data-tone="3" min="-1" max="1" step="0.02"></label><label><span>green, pink</span><input type="range" data-tone="4" min="-1" max="1" step="0.02"></label><label><span>faded</span><input type="range" data-tone="5" min="0" max="1" step="0.02"></label></div><label class="f" id="matchrow"><span>all pictures</span><span style="color:var(--ink)"><input id="match" type="checkbox"> match to the main one</span></label><button class="btn" id="untone" type="button" hidden>reset colour</button></details>
+          <p class="muted">The file stays on your device.</p>
+        </div>
+      </section>
+      <section class="win">
         <div class="bar"><i></i><span>silver/text</span></div>
         <div class="body">
-          <div class="seg wide"><button class="btn" type="button" data-mode="type">type</button><button class="btn" type="button" data-mode="hand">by hand</button></div>
+          <div class="seg wide"><button class="btn" type="button" data-mode="type">type</button><button class="btn" type="button" data-mode="hand">by hand</button><button class="btn" type="button" data-mode="sigil">sigil</button></div>
           <div id="typed" class="body" style="padding:0">
             <textarea id="text" rows="2" maxlength="60" spellcheck="false" aria-label="text"></textarea>
             <div id="fonts"></div>
             <span class="btn file" style="align-self:start">your font file<input id="own" type="file" accept=".ttf,.otf,.woff,.woff2" aria-label="your font file"></span>
+          </div>
+          <label class="f" id="stackrow"><span>word</span><span style="color:var(--ink)"><input id="stack" type="checkbox"> break it to fill the frame</span></label>
+          <div id="sigil" class="body" style="padding:0" hidden>
+            <div class="f"><span>axes</span><div class="seg"><button class="btn" type="button" data-axes="1">1</button><button class="btn" type="button" data-axes="2">2</button><button class="btn" type="button" data-axes="3">3</button><button class="btn" type="button" data-axes="4">4</button><button class="btn" type="button" data-axes="5">5</button><button class="btn" type="button" data-axes="6">6</button><button class="btn" type="button" data-axes="8">8</button></div></div>
+            <button class="btn" id="random" type="button" style="align-self:start">random sigil</button>
+            <p class="muted">Close an outline, or start and end it on the axis, and it fills with holes.</p>
           </div>
           <p id="byhand" class="muted" hidden>Lift the pen between letters. Turn shows the model from the side.</p>
         </div>
@@ -129,8 +183,52 @@ input[type=range]{width:100%; accent-color:var(--accent)} input[type=checkbox]{a
       <section class="win">
         <div class="bar"><i></i><span>silver/shape</span></div>
         <div class="body">
-          <div class="sl"><label><span>thickness</span><input type="range" data-p="body" min="0.026" max="0.1" step="0.002"></label><label><span>claws</span><input type="range" data-p="claws" min="0" max="1" step="0.02"></label><label><span>claw length</span><input type="range" data-p="length" min="0.1" max="0.8" step="0.02"></label><label><span>net</span><input type="range" data-p="net" min="0" max="1" step="0.02"></label><label><span>drips</span><input type="range" data-p="drips" min="0" max="1" step="0.02"></label><label><span>depth</span><input type="range" data-p="depth" min="0" max="0.3" step="0.01"></label><label><span>unevenness</span><input type="range" data-p="rough" min="0" max="1" step="0.02"></label><div id="trackrow"><label><span>spacing</span><input type="range" data-p="track" min="-0.1" max="0.5" step="0.01"></label></div></div>
+          <div id="blendset" class="body" style="padding:0" hidden>
+            <div class="f"><span>blend</span><div class="row lay" id="blend"></div></div>
+            <label class="f"><span>opacity</span><input id="op" type="range" min="0" max="1" step="0.02"></label>
+          </div>
+          <div class="row" id="looks"><button class="btn" type="button" data-look="thcd">thcd</button><button class="btn" type="button" data-look="clean">clean</button><button class="btn" type="button" data-look="claws">claws</button><button class="btn" type="button" data-look="curls">curls</button><button class="btn" type="button" data-look="drips">drips</button><button class="btn" type="button" data-look="wild">wild</button></div>
+          <div class="sl"><label><span>thickness</span><input type="range" data-p="body" min="0.016" max="0.1" step="0.002"></label><label><span>claws</span><input type="range" data-p="claws" min="0" max="1" step="0.02"></label><label><span>claw length</span><input type="range" data-p="length" min="0.1" max="0.8" step="0.02"></label><label><span>curl</span><input type="range" data-p="curl" min="0" max="1" step="0.02"></label><label><span>net</span><input type="range" data-p="net" min="0" max="1" step="0.02"></label><label><span>drips</span><input type="range" data-p="drips" min="0" max="1" step="0.02"></label><label><span>depth</span><input type="range" data-p="depth" min="0" max="0.3" step="0.01"></label><label><span>unevenness</span><input type="range" data-p="rough" min="0" max="1" step="0.02"></label><div id="holesrow" hidden><label><span>holes</span><input type="range" data-p="holes" min="0" max="1" step="0.02"></label></div><div id="trackrow"><label><span>spacing</span><input type="range" data-p="track" min="-0.1" max="0.5" step="0.01"></label></div></div>
           <div class="row"><button class="btn" id="shuffle" type="button">shuffle</button><button class="btn" id="reset" type="button">reset</button></div>
+        </div>
+      </section>
+      <section class="win" id="posted">
+        <div class="bar"><i></i><span>silver/captions</span></div>
+        <div class="body">
+          <label class="f"><span>captions</span><span style="color:var(--ink)"><input id="caps" type="checkbox"> add a headline and small text</span></label>
+          <div id="capset" class="body" style="padding:0">
+            <label class="f" id="gridrow"><span>grid</span><span style="color:var(--ink)"><input id="grid" type="checkbox"> keep the text inside the instagram grid</span></label>
+          <div class="row lay" id="types"></div>
+            <span class="btn file" style="align-self:start">your font file<input id="ownhead" type="file" accept=".ttf,.otf,.woff,.woff2" aria-label="your font file for the headline"></span>
+          <div class="f"><span>headline</span><div class="with"><input class="t" id="phead" aria-label="headline" type="text" maxlength="40" spellcheck="false"><span class="dot own" data-dot="big"><input id="ownbig" type="color" value="#ffffff" aria-label="headline colour" title="headline colour"></span><button class="btn" type="button" data-auto="big" hidden>auto</button></div></div>
+          <label class="f"><span>its size</span><input id="psize" type="range" min="0.25" max="1.6" step="0.05"></label>
+          <div class="f"><span>small text</span><div class="with"><textarea class="t" id="pinfo" aria-label="small text" rows="4" maxlength="240" spellcheck="false"></textarea><span class="dot own" data-dot="small"><input id="ownsmall" type="color" value="#ffffff" aria-label="small text colour" title="small text colour"></span><button class="btn" type="button" data-auto="small" hidden>auto</button></div></div>
+          <label class="f"><span>corner left</span><input class="t" id="ptl" type="text" maxlength="40" spellcheck="false"></label>
+          <label class="f"><span>corner right</span><input class="t" id="ptr" type="text" maxlength="40" spellcheck="false"></label>
+          </div>
+        </div>
+      </section>
+      <section class="win">
+        <div class="bar"><i></i><span>silver/effects</span></div>
+        <div class="body">
+          <div class="seg wide"><button class="btn" type="button" data-tab="back">background</button><button class="btn" type="button" data-tab="silver">silver</button><button class="btn" type="button" data-tab="whole">everything</button></div>
+          <p class="muted" id="fxnote"></p>
+          <span class="btn file" id="backnote" style="align-self:start">photos or video<input id="backfile2" type="file" accept="image/*,video/*" multiple aria-label="photo or video for the background"></span>
+          <div class="sl" id="fxs"></div>
+          <div class="row"><button class="btn" id="fxseed" type="button">shuffle</button><button class="btn" id="hold" type="button" hidden>freeze</button></div>
+        </div>
+      </section>
+      <section class="win">
+        <div class="bar"><i></i><span>silver/video</span></div>
+        <div class="body">
+          <div class="f"><span>growth</span><div class="seg"><button class="btn" type="button" data-grow="off">off</button><button class="btn" type="button" data-grow="in">grow</button><button class="btn" type="button" data-grow="both">grow, back</button></div></div>
+          <div class="f"><span>picture cuts</span><div class="seg"><button class="btn" type="button" data-cuts="off">off</button><button class="btn" type="button" data-cuts="slow">slow</button><button class="btn" type="button" data-cuts="fast">fast</button></div></div>
+          <div class="f"><span>length</span><div class="seg"><button class="btn" type="button" data-sec="5">5 s</button><button class="btn" type="button" data-sec="8">8 s</button><button class="btn" type="button" data-sec="15">15 s</button></div></div>
+          <div class="f"><span>size</span><div class="seg"><button class="btn" type="button" data-high="0">720</button><button class="btn" type="button" data-high="1">1080</button></div></div>
+          <label class="f" id="soundrow" hidden><span>sound</span><span style="color:var(--ink)"><input id="sound" type="checkbox"> from your video</span></label>
+          <button class="btn main big" id="film" type="button">save video</button>
+          <button class="btn" id="shot" type="button">save this frame, png</button>
+          <p id="vstatus" role="status"></p>
         </div>
       </section>
       <section class="win">
@@ -145,9 +243,18 @@ input[type=range]{width:100%; accent-color:var(--accent)} input[type=checkbox]{a
           <p class="muted" id="how">Blender: File, Import, glTF 2.0. Comes with a silver material.</p>
         </div>
       </section>
+      <section class="win">
+        <div class="bar"><i></i><span>silver/cutout</span></div>
+        <div class="body">
+          <div class="f"><span>long side</span><div class="seg"><button class="btn on" type="button" data-wide="2048">2048 px</button><button class="btn" type="button" data-wide="4096">4096 px</button></div></div>
+          <button class="btn main big" id="png" type="button">save png, no background</button>
+          <p id="pngstatus" role="status"></p>
+          <p class="muted">The whole word at the angle it has on the field, cropped to its edges.</p>
+        </div>
+      </section>
     </div>
   </div>
 </div>
-<script src="silver.js"></script><script src="letters.js"></script><script src="grow.js"></script><script src="export.js"></script><script src="app.js"></script>
+<script src="silver.js"></script><script src="letters.js"></script><script src="grow.js"></script><script src="export.js"></script><script src="post.js"></script><script src="fx.js"></script><script src="app.js"></script>
 </body>
 </html>
