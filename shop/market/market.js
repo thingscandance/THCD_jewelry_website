@@ -69,23 +69,22 @@ function say() {
     if (hits.length > 2 || used.has(t.to)) continue; used.add(t.to); const X = r0.left + t.x * r0.width; let bd = 1e9, k = 0; [...$('page').children[t.to].children].forEach((s, i) => { const r = s.getBoundingClientRect(), d = X < r.left ? r.left - X : X > r.right ? X - r.right : 0; if (d < bd) { bd = d; k = i; } }); hits.push({ ...t, row: t.to, k, f }); }
   cur.hits = hits.sort((a, b) => a.y - b.y); $('marks').replaceChildren(...cur.hits.map(t => { const i = el('i'); i.style.left = t.x * 100 + '%'; i.style.top = t.y * 100 + '%'; return i; })); if (state === 'read') cur.hits.forEach((t, i) => lit(t, i));
   cur.says = [f.t]; $('phrase').lang = lang; $('phrase').replaceChildren(...cur.says.map((t, i) => { const s = el('span', t); s.style.setProperty('--i', i); return s; }));
-  $('addr').textContent = t_('page') + ' ' + (cur.n + 1) + ' ' + t_('of') + ' ' + cur.pages; $('gno').textContent = '№ ' + cur.no; fit();
+  $('addr').textContent = t_('page') + ' ' + (cur.n + 1) + ' ' + t_('of') + ' ' + cur.pages; fit();
 }
 // the sentence lights up on the page, the word under the tip is pink
 function lit(t, i) { $('marks').children[i].className = 'on'; const L = words(BOOK), P = $('page').children, r0 = cur.n * ROWS; for (let j = t.f.a; j <= t.f.b; j++) { const p = P[L[j].row - r0]; const w = p && p.children[L[j].k]; if (w && !w.className) w.className = 'in'; } P[t.row].children[t.k].className = 'hit'; }
 function fit() { const f = $('phrase'), top = $('page').getBoundingClientRect().bottom - stage.getBoundingClientRect().top + 12; f.style.fontSize = ''; let z = parseFloat(getComputedStyle(f).fontSize); while (z > 13 && $('told').offsetTop < top) f.style.fontSize = --z + 'px'; }
 function speak() {
   document.documentElement.lang = lang; document.title = t_('title'); stage.setAttribute('aria-label', t_('stage'));
-  document.querySelectorAll('[data-t]').forEach(e => { e.innerHTML = t_(e.dataset.t); }); $('lang').innerHTML = '<b>' + t_('other') + '</b>'; $('lang').setAttribute('aria-label', t_('otherLabel')); label(); if (cur) { BOOK = BOOKS[lang] || BOOK; Object.assign(cur, reading(cur.c)); touch(); say(); }
+  document.querySelectorAll('[data-t]').forEach(e => { e.innerHTML = t_(e.dataset.t); }); for (const i of ['lang', 'lang2']) { $(i).innerHTML = '<b>' + t_('other') + '</b>'; $(i).setAttribute('aria-label', t_('otherLabel')); } label(); if (cur) { BOOK = BOOKS[lang] || BOOK; Object.assign(cur, reading(cur.c)); touch(); say(); }
 }
-$('lang').onclick = () => { lang = lang === 'ru' ? 'en' : 'ru'; try { history.replaceState(null, '', location.pathname + (lang === 'en' ? '?en' : '')); } catch (e) {} if (BOOKS[lang]) { BOOK = BOOKS[lang]; speak(); } else ready.then(() => { BOOK = BOOKS[lang]; speak(); }); };
-function fill(c) { cur = { ...reading(c), c }; $('pct').textContent = W.discount; if (S) { if (!cur.c.live) S.load(C.meshFrom(c.caps, .02)); } touch(); say(); }
-setInterval(() => { const d = new Date(); $('clock').textContent = d.toLocaleDateString(lang === 'ru' ? 'ru-RU' : 'en-GB', { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('en-GB'); }, 500);
+$('lang').onclick = $('lang2').onclick = () => { lang = lang === 'ru' ? 'en' : 'ru'; try { history.replaceState(null, '', location.pathname + (lang === 'en' ? '?en' : '')); } catch (e) {} if (BOOKS[lang]) { BOOK = BOOKS[lang]; speak(); } else ready.then(() => { BOOK = BOOKS[lang]; speak(); }); };
+function fill(c) { cur = { ...reading(c), c }; if (S) { if (!cur.c.live) S.load(C.meshFrom(c.caps, .02)); } touch(); say(); }
 
 /* ---- the gesture: the metal goes where the finger goes ---- */
 const LEAF = .6, metal = { run: 0, page: 0, G: null, ph: [0, 1.7, 3.1, 4.4], shown: false, wait: 0 }, PX = .19, start = { x: .5, y: .5 };
 const local = (x, y) => { const r = cv.width / cv.height; return [(x - start.x) * r / PX, (start.y - y) / PX]; };
-function down(x, y) { if (state !== 'ask' || !BOOK) return; wake(); const r = stage.getBoundingClientRect(); finger.x = finger.tx = clamp((x - r.left) / r.width, .06, .94); finger.y = finger.ty = clamp((y - r.top) / r.height, .08, .92); held = 0; metal.G = null; metal.shown = false; metal.run = metal.page = 0; go('hold'); buzz(8); }
+function down(x, y) { if (state !== 'ask' || !BOOK || B.classList.contains('first')) return; wake(); const r = stage.getBoundingClientRect(); finger.x = finger.tx = clamp((x - r.left) / r.width, .06, .94); finger.y = finger.ty = clamp((y - r.top) / r.height, .08, .92); held = 0; metal.G = null; metal.shown = false; metal.run = metal.page = 0; go('hold'); buzz(8); }
 function move(x, y) { if (state !== 'hold') return; const r = stage.getBoundingClientRect(); finger.tx = clamp((x - r.left) / r.width, .04, .96); finger.ty = clamp((y - r.top) / r.height, .06, .94); }
 function up() {
   if (state !== 'hold') return; const M = metal;
@@ -184,8 +183,9 @@ $('about').onclick = help; $('helpx').onclick = unhelp; addEventListener('keydow
 $('close').onclick = () => $('card').classList.remove('on');
 $('again').onclick = () => { scrollTo(0, 0); delete B.dataset.turn; rot = ROT; t0 = T; go('melt'); if (!S) { heat = 0; go('ask'); } };
 
-/* ---- bank transfer: shown only when pay.js is filled in ---- */
-const PAY = window.PAY || {}, iban = String(PAY.iban || '').replace(/\s+/g, ''); if (iban) { $('pay').hidden = false; $('iban').textContent = iban.replace(/(.{4})(?=.)/g, '$1 '); $('payto').textContent = [PAY.name, PAY.bank].filter(Boolean).join(', '); }
+/* ---- the first screen: the account number, then the fortune telling. Without a number in pay.js the page opens on the fortune telling ---- */
+const PAY = window.PAY || {}, iban = String(PAY.iban || '').replace(/\s+/g, ''), first = v => { B.classList.toggle('first', v); $('stage').inert = $('more').inert = v; scrollTo(0, 0); };
+if (iban) { $('iban').textContent = iban.replace(/(.{4})(?=.)/g, '$1 '); $('payto').textContent = [PAY.name, PAY.bank].filter(Boolean).join(', '); $('topay').hidden = false; first(true); } $('tell').onclick = () => first(false); $('topay').onclick = () => { first(true); $('pay').scrollTop = 0; };
 $('copy').onclick = async () => { let ok = false; try { await navigator.clipboard.writeText(iban); ok = true; } catch (e) { const q = getSelection(), n = document.createRange(); n.selectNodeContents($('iban')); q.removeAllRanges(); q.addRange(n); try { ok = document.execCommand('copy'); } catch (x) {} } const b = $('copy').firstElementChild; b.textContent = t_(ok ? 'copied' : 'select'); setTimeout(() => { b.textContent = t_('copy'); }, 2200); };
 
 speak();

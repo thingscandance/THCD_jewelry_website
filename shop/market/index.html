@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Гадание · THCD</title>
-<meta name="claude:search" content="Гадание по книге для телефона, THCD, на русском и английском. Вы держите палец на экране, серебро плавится, падает и застывает в 3D-фигуру. Конец фигуры указывает отрывок на странице книги. Ниже скидка. Bibliomancy on a phone: a cast silver figure points at a passage of a book page.">
+<meta name="claude:search" content="Гадание по книге для телефона, THCD, на русском и английском. Вы держите палец на экране, серебро плавится, падает и застывает в 3D-фигуру. Конец фигуры указывает отрывок на странице книги. Bibliomancy on a phone: a cast silver figure points at a passage of a book page.">
 <meta name="description" content="Гадание по книге. THCD, Тбилиси.">
 <meta name="theme-color" content="#000000">
 <base href="/shop/market/">
@@ -99,22 +99,24 @@ h1,h2,p,dl,dd{margin:0} [hidden]{display:none!important}
 #more section{padding:34px 0 38px;border-top:1px solid var(--edge)}
 #more #why{padding:26px 0 32px;display:grid;gap:12px} #why h2{font-weight:300;font-size:26px;line-height:1.1;letter-spacing:-.035em;margin-bottom:2px} #why p:not(.m){font-size:17px;line-height:1.42;max-width:46ch} #why .m{margin-top:4px} #why .m a{display:inline-block;color:var(--bone);padding:10px 0;text-underline-offset:3px}
 </style>
+<style>
+#pay{position:fixed;inset:0;z-index:8;background:#000;overflow:hidden auto;display:none} body.first{height:100svh;overflow:hidden!important} body.first #pay{display:block}
+#pay .in{position:relative;min-height:100%;max-width:620px;margin:0 auto;padding:calc(var(--st) + 16px) var(--x) calc(var(--sb) + 18px);display:flex;flex-direction:column;gap:12px}
+#pay .top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:26px} #pay .top img{width:92px;display:block;margin:-4px 0 0 -4px} #pay .top button{min-height:44px;min-width:44px;margin:-14px -10px 0 0;padding:0 10px}
+#pay h1{font-weight:300;font-size:clamp(30px,8.6vw,42px);line-height:1;letter-spacing:-.04em} #iban{font:400 clamp(17px,5.1vw,24px)/1.32 var(--mono);user-select:all;-webkit-user-select:all;overflow-wrap:anywhere;margin-top:8px} #pay .btn{position:relative}
+#pay .head{flex:1 1 170px;min-height:120px;margin:10px calc(var(--x)*-1) -84px;background:url(oracle.webp) 50% 0/auto 340px no-repeat;-webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent);filter:brightness(.8);pointer-events:none}
+</style>
+<section id="pay" aria-labelledby="payH"><div class="in">
+  <div class="top"><img src="../../img/logo_white.png" alt="THCD"><button class="m" id="lang2"></button></div>
+  <h1 id="payH" data-t="payH"></h1><p id="iban"></p><p class="m" id="payto"></p>
+  <button class="btn" id="copy"><span data-t="copy"></span></button><p class="m" data-t="payNote"></p>
+  <div class="head" aria-hidden="true"></div>
+  <button class="btn w" id="tell"><span data-t="tell"></span><span aria-hidden="true">→</span></button>
+</div></section>
 <div id="more">
   <section id="why"><h2 data-t="whyH"></h2><p data-t="why1"></p><p class="m"><span data-t="src"></span> <a href="https://deleuze.cla.purdue.edu/lecture/lecture-01-19/" target="_blank" rel="noopener" data-t="srcLink"></a></p></section>
 
-<style>
-#gift{background:var(--pink);color:#000;margin:0 calc(var(--x)*-1);padding:22px var(--x) 20px!important;border:0!important}
-#gift .row{display:flex;justify-content:space-between;align-items:flex-end;gap:14px}
-#gift .n{font-weight:200;font-size:clamp(104px,34vw,168px);line-height:.74;letter-spacing:-.08em;margin-left:-6px}
-#gift .n small{font-size:.5em;letter-spacing:-.02em;vertical-align:.52em;margin-left:.1em}
-#gift .m{color:#000;font-size:13px;text-align:right} #gift p{font-size:19px;line-height:1.25;margin-top:24px;font-weight:400}
-</style>
-  <section id="gift"><div class="row"><span class="n"><span id="pct"></span><small>%</small></span><span class="m"><span id="clock"></span><br><span id="gno"></span></span></div><p data-t="gift"></p></section>
 
-<style>
-#pay{border:0!important;padding:26px 0 0!important;display:grid;gap:12px} #pay h2{font-weight:300;font-size:26px;line-height:1.1;letter-spacing:-.035em} #iban{font:400 clamp(15px,4.6vw,20px)/1.3 var(--mono);user-select:all;-webkit-user-select:all;overflow-wrap:anywhere}
-</style>
-  <section id="pay" hidden><h2 data-t="payH"></h2><p id="iban"></p><p class="m" id="payto"></p><button class="btn" id="copy"><span data-t="copy"></span></button><p class="m" data-t="payNote"></p></section>
 
 <style>
 #acts{display:grid;gap:10px;border:0!important;padding:24px 0 34px!important}
@@ -129,6 +131,7 @@ footer a{padding:12px 0;margin:-12px 0}
   <section id="acts">
     <button class="btn w" id="save"><span data-t="keep"></span></button>
     <button class="btn" id="again"><span data-t="again"></span></button>
+    <button class="btn" id="topay" hidden><span data-t="account"></span></button>
     <a class="btn" href="../../shop.html"><span data-t="shop"></span><span class="m">thcd.monster</span></a>
   </section>
   <footer class="m"><span>THCD</span><a href="https://www.instagram.com/th_c_d/" target="_blank" rel="noopener">@th_c_d</a></footer>
