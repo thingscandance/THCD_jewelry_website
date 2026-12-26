@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Гадание · THCD</title>
-<meta name="claude:search" content="Гадание по книге для телефона, THCD, на русском и английском. Держишь палец на экране, серебро плавится, падает и застывает в 3D-фигуру. Концы фигуры указывают три строки на странице книги. Ниже скидка. Bibliomancy on a phone: a cast silver figure points at three lines of a book page.">
+<meta name="claude:search" content="Гадание по книге для телефона, THCD, на русском и английском. Вы держите палец на экране, серебро плавится, падает и застывает в 3D-фигуру. Конец фигуры указывает отрывок на странице книги. Ниже скидка. Bibliomancy on a phone: a cast silver figure points at a passage of a book page.">
 <meta name="description" content="Гадание по книге. THCD, Тбилиси.">
 <meta name="theme-color" content="#000000">
 <base href="/shop/market/">
@@ -74,7 +74,7 @@ h1,h2,p,dl,dd{margin:0} [hidden]{display:none!important}
 #phrase{font-weight:300;font-size:clamp(19px,5.4vw,29px);line-height:1.14;letter-spacing:-.025em;display:grid;gap:.5em} #phrase span{display:block;text-wrap:pretty}
 #told .m{display:flex;justify-content:space-between;gap:10px;white-space:nowrap}
 </style>
-<main id="stage" aria-label="Держи палец на экране или пробел">
+<main id="stage" aria-label="Держите палец на экране или пробел">
   <div id="oracle" role="img" aria-label="Каменная голова под покрывалом, с глазами на щеках и на губах"></div>
   <div id="page" aria-hidden="true"></div>
   <canvas id="gl" aria-hidden="true"></canvas>
@@ -83,13 +83,13 @@ h1,h2,p,dl,dd{margin:0} [hidden]{display:none!important}
   <div class="hud t"><img src="../../img/logo_white.png" alt="THCD" id="logo"><nav><button class="m" id="snd" aria-pressed="true"></button><button class="m" id="lang"></button></nav></div>
   <section class="say" id="ask">
     <h1 class="big" data-t="h">Гадание</h1>
-    <div><p class="do" data-t="ask">Нажми на экран и держи, чтобы расплавить серебро</p><p class="then" data-t="then">Задумай вопрос. Когда расплавится, веди пальцем.</p></div>
+    <div><p class="do" data-t="ask">Для гадания<br>расплавьте серебро<br>нажатием</p><p class="then" data-t="then">Задумайте вопрос. Нажмите на экран, держите и ведите пальцем: серебро растёт и листает книгу. Отпустите на любой странице.</p></div>
     <span id="touch" aria-hidden="true"><span></span></span>
   </section>
   <div class="say" id="heat" aria-hidden="true"><span><span class="m" id="unit"></span><span class="n" id="deg">36</span></span><span class="m"><b id="phase"></b></span></div>
   <section class="say" id="told" aria-live="polite">
     <h2 id="phrase"></h2>
-    <p class="m"><b id="addr"></b><i>↓</i></p>
+    <p class="m"><b id="addr"></b><button class="m" id="about" aria-haspopup="dialog" hidden><b>?</b><span data-t="about"></span></button><i>↓</i></p>
   </section>
 </main>
 
@@ -133,6 +133,13 @@ footer a{padding:12px 0;margin:-12px 0}
   </section>
   <footer class="m"><span>THCD</span><a href="https://www.instagram.com/th_c_d/" target="_blank" rel="noopener">@th_c_d</a></footer>
 </div>
+<style>
+#about b{display:inline-grid;place-items:center;width:20px;height:20px;border:1px solid var(--bone);border-radius:50%;line-height:1}
+#told p.m{align-items:center} #about{pointer-events:none;min-height:44px;margin:-14px 0;display:flex;align-items:center;gap:8px;color:var(--bone)} #about b{border-color:var(--pink);color:var(--pink)} [data-s=read] #about{pointer-events:auto}
+#help{position:fixed;inset:0;z-index:9;background:#000;display:none;grid-template-rows:minmax(0,1fr) auto;gap:14px;padding:calc(var(--st) + 22px) var(--x) calc(var(--sb) + 14px)} #help.on{display:grid}
+#help .in{overflow-y:auto;max-width:584px;width:100%;margin:0 auto;display:grid;gap:30px;align-content:start} #help section{display:grid;gap:10px} #help h2{font-weight:300;font-size:28px;line-height:1.1;letter-spacing:-.035em} #help p{font-size:18px;line-height:1.45;max-width:46ch} #help #said{font-weight:300;font-size:22px;line-height:1.2;letter-spacing:-.02em;color:var(--ash);text-wrap:pretty} #help .btn{max-width:584px;margin:0 auto}
+</style>
+<div id="help" role="dialog" aria-modal="true" aria-labelledby="helpH"><div class="in"><p id="said"></p><section><h2 id="helpH" data-t="aboutH"></h2><p id="ctxt"></p></section></div><button class="btn" id="helpx"><span data-t="back"></span></button></div>
 <div id="card" role="dialog" aria-label="Картинка для сторис"><img id="cimg" alt=""><div class="f"><p class="m" data-t="save"></p><button class="btn w" id="share" hidden><span data-t="share"></span></button><button class="btn" id="close"><span data-t="back"></span></button></div></div>
 
 <script src="cast.js"></script>

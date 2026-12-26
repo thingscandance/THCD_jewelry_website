@@ -35,8 +35,15 @@ const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e)
 
 /* ---- bibliomancy: the figure lies on a page, its tips choose the lines ---- */
 const CY = .385, ROT = .1, BOX = { cy: CY, boxH: .54, boxW: .88, tilt: .05 }, ROWS = 20, TOP = CY - BOX.boxH / 2;
-const BOOKS = {}; let BOOK = null; const load = l => fetch('book-' + l + '.txt').then(r => r.text()).then(t => { BOOKS[l] = t.trim().split('\n').map(x => ['', x]); });
-const ready = load(lang).then(() => { BOOK = BOOKS[lang]; load(lang === 'ru' ? 'en' : 'ru'); });
+const ABOUT = { ru: [], en: [] }; for (const l of ['ru', 'en']) fetch('about-' + l + '.txt').then(r => r.ok ? r.text() : Promise.reject()).then(t => { ABOUT[l] = t.trim().split('\n').map(x => { const i = x.indexOf('|'); return [+x.slice(0, i), x.slice(i + 1).trim()]; }); $('about').hidden = false; }).catch(() => {});
+const BOOKS = {}, WIDTH = { ru: 42, en: 44 }; let BOOK = null;
+const wrap = (t, n) => { const out = []; let l = ''; for (const w of t.split(' ')) if (l && l.length + 1 + w.length > n) { out.push(l); l = w; } else l = l ? l + ' ' + w : w; out.push(l); return out; };
+// one passage per line in both files, in the same order. A passage is never split between pages, and both languages turn the same pages
+const load = () => Promise.all(['ru', 'en'].map(l => fetch('book-' + l + '.txt').then(r => r.text()).then(t => t.trim().split('\n').map(x => wrap(x.trim(), WIDTH[l]))))).then(([ru, en]) => {
+  const pages = []; let g = [], a = 0, b = 0; ru.forEach((r, i) => { const x = r.length + 1, y = en[i].length + 1; if (g.length && Math.max(a + x, b + y) > ROWS + 1) { pages.push(g); g = []; a = b = 0; } g.push(i); a += x; b += y; }); pages.push(g);
+  for (const [l, T] of [['ru', ru], ['en', en]]) BOOKS[l] = pages.flatMap(g => { const R = g.flatMap((i, k) => [...(k ? [[-1, '']] : []), ...T[i].map(x => [i, x])]), top = (ROWS - R.length) >> 1; return Array.from({ length: ROWS }, (_, k) => R[k - top] || [-1, '']); });
+});
+const ready = load().then(() => { BOOK = BOOKS[lang]; });
 /* one figure, meshed again and again while it grows */
 const A = .05; let wk = null, busy = false, wid = 0; try { wk = new Worker('worker.js'); wk.onerror = () => { wk = null; busy = false; }; } catch (e) {}
 function mesh(caps, h, done) { if (!caps.length) return; busy = true; const id = ++wid; if (!wk) { done(C.meshFrom(caps, h * 1.25)); busy = false; return; } wk.onmessage = e => { busy = false; if (e.data.id === wid) done(e.data.m); }; wk.postMessage({ id, caps, h }); }
@@ -48,36 +55,30 @@ function touch() {                                                 // where the 
   const w = cv.width, h = cv.height, c = cur.c; cur.pts = c.tips.map(t => t.p); const P = cur.pts.map((p, i) => { const [x, y] = C.project(p, cur.box, { ...BOX, rot: ROT }, w, h); return { i, x, y, row: clamp(Math.floor((y - TOP) / BOX.boxH * ROWS), 0, ROWS - 1) }; });
   const by = f => P.slice().sort((a, b) => f(b) - f(a)); cur.order = [by(q => -q.y), by(q => q.y), by(q => Math.abs(q.x - .5))];
 }
-// the whole sentence under the tip; if it is long, its complete parts between commas, never cut in the middle. It may run over to the next page
-const WHOLE = () => stage.clientHeight < 660 ? 95 : 145, words = B => B.words || (B.words = B.flatMap((l, row) => l[1].split(' ').map((w, k) => ({ w, row, k }))));
-function phrase(row, k) {
-  const L = words(BOOK), at = L.findIndex(o => o.row === row && o.k === k), end = i => /[.!?…][»"”’')\]]*$/.test(L[i].w) && !/^[«"“(]?(p|pp|cf|ed|vol|св|см|стр|т|е|[A-ZА-Я])\.$/i.test(L[i].w), part = i => end(i) || /[,;:][»"”’')\]]*$/.test(L[i].w) || (L[i + 1] && /^(—|--|–)$/.test(L[i + 1].w));
-  const len = (a, b) => { let n = -1; for (let i = a; i <= b; i++) n += L[i].w.length + 1; return n; }, back = (i, f) => { while (i > 0 && !f(i - 1)) i--; return i; }, on = (i, f) => { while (i < L.length - 1 && !f(i)) i++; return i; };
-  const s = back(at, end), e = on(at, end); let a = s, b = e;
-  if (len(s, e) > WHOLE()) { a = back(at, part); b = on(at, part); for (let g = true; g;) { g = false; if (b < e) { const q = on(b + 1, part); if (len(a, q) <= WHOLE()) { b = q; g = true; } } if (!g && a > s) { const q = back(a - 1, part); if (len(q, b) <= WHOLE()) { a = q; g = true; } } } }
-  let t = L.slice(a, b + 1).map(o => o.w).join(' ').replace(/\s*\[[^\]]*\]/g, '').replace(/[\[\]]/g, '').replace(/^(—|--|–)\s*/, '').replace(/[\s,;:]+$/, '').trim();
-  for (const [o, c] of ['«»', '“”', '()']) { const n = q => t.split(q).length; if (n(o) !== n(c)) t = t.split(o).join('').split(c).join(''); } if ((t.match(/"/g) || []).length % 2) t = t.replace(/"/g, '');
-  if (!t.includes('‘')) t = t.replace(/’(?=[\s.,;:!?]|$)/g, '');
-  return { t: t[0].toUpperCase() + t.slice(1), a, b };
-}
+const words = B => B.words || (B.words = B.flatMap((l, row) => l[1].split(' ').map((w, k) => ({ w, row, k, p: l[0] }))));
+// the whole passage: it is always understandable by itself
+function phrase(p) { const L = words(BOOK), a = L.findIndex(o => o.p === p); let b = a; while (L[b + 1] && L[b + 1].p === p) b++; return { t: L.slice(a, b + 1).map(o => o.w).join(' '), a, b }; }
 function say() {
   if (!cur) return; const el = (t, s) => { const e = document.createElement(t); if (s != null) e.textContent = s; return e; };
   $('page').replaceChildren(...cur.page.map(l => { const p = el('p'); l[1].split(' ').forEach((w, k) => p.append(k ? ' ' : '', el('span', w))); return p; }));
-  const r0 = stage.getBoundingClientRect(), hits = []; for (const list of cur.order) for (const t of list) {                  // three different sentences
-    const X = r0.left + t.x * r0.width; let bd = 1e9, k = 0; [...$('page').children[t.row].children].forEach((s, i) => { const r = s.getBoundingClientRect(), d = X < r.left ? r.left - X : X > r.right ? X - r.right : 0; if (d < bd) { bd = d; k = i; } });
-    const f = phrase(cur.n * ROWS + t.row, k); if (hits.some(h => f.a <= h.f.b && f.b >= h.f.a) || f.t.length < 12) continue; hits.push({ ...t, k, f }); break; }
-  cur.hits = hits.sort((a, b) => a.f.a - b.f.a); $('marks').replaceChildren(...cur.hits.map(t => { const i = el('i'); i.style.left = t.x * 100 + '%'; i.style.top = t.y * 100 + '%'; return i; })); if (state === 'read') cur.hits.forEach((t, i) => lit(t, i));
-  cur.says = cur.hits.map(t => t.f.t); $('phrase').lang = lang; $('phrase').replaceChildren(...cur.says.map((t, i) => { const s = el('span', t); s.style.setProperty('--i', i); return s; }));
+  const r0 = stage.getBoundingClientRect(), hits = [], at = i => cur.page[i][0], near = (row, ok) => { let r = -1; cur.page.forEach((l, i) => { if (ok(l[0]) && (r < 0 || Math.abs(i - row) < Math.abs(r - row))) r = i; }); return r; };
+  // one tip chooses the passage: the highest, the lowest or the widest one. The other tips that lie on it are marked too
+  if (cur.pi == null || !cur.page.some(l => l[0] === cur.pi)) cur.pi = at(near(cur.order[cur.no % 3][0].row, p => p >= 0));
+  const f = phrase(cur.pi), all = cur.order[0].map(t => ({ ...t, to: near(t.row, p => p === cur.pi) })), inside = all.filter(t => t.to === t.row), used = new Set();
+  for (const t of inside.length ? inside : all.sort((a, b) => Math.abs(a.to - a.row) - Math.abs(b.to - b.row)).slice(0, 1)) {
+    if (hits.length > 2 || used.has(t.to)) continue; used.add(t.to); const X = r0.left + t.x * r0.width; let bd = 1e9, k = 0; [...$('page').children[t.to].children].forEach((s, i) => { const r = s.getBoundingClientRect(), d = X < r.left ? r.left - X : X > r.right ? X - r.right : 0; if (d < bd) { bd = d; k = i; } }); hits.push({ ...t, row: t.to, k, f }); }
+  cur.hits = hits.sort((a, b) => a.y - b.y); $('marks').replaceChildren(...cur.hits.map(t => { const i = el('i'); i.style.left = t.x * 100 + '%'; i.style.top = t.y * 100 + '%'; return i; })); if (state === 'read') cur.hits.forEach((t, i) => lit(t, i));
+  cur.says = [f.t]; $('phrase').lang = lang; $('phrase').replaceChildren(...cur.says.map((t, i) => { const s = el('span', t); s.style.setProperty('--i', i); return s; }));
   $('addr').textContent = t_('page') + ' ' + (cur.n + 1) + ' ' + t_('of') + ' ' + cur.pages; $('gno').textContent = '№ ' + cur.no; fit();
 }
 // the sentence lights up on the page, the word under the tip is pink
-function lit(t, i) { $('marks').children[i].className = 'on'; const L = words(BOOK), P = $('page').children, r0 = cur.n * ROWS; for (let j = t.f.a; j <= t.f.b; j++) { const p = P[L[j].row - r0]; if (p) p.children[L[j].k].className = 'in'; } P[t.row].children[t.k].className = 'hit'; }
+function lit(t, i) { $('marks').children[i].className = 'on'; const L = words(BOOK), P = $('page').children, r0 = cur.n * ROWS; for (let j = t.f.a; j <= t.f.b; j++) { const p = P[L[j].row - r0]; const w = p && p.children[L[j].k]; if (w && !w.className) w.className = 'in'; } P[t.row].children[t.k].className = 'hit'; }
 function fit() { const f = $('phrase'), top = $('page').getBoundingClientRect().bottom - stage.getBoundingClientRect().top + 12; f.style.fontSize = ''; let z = parseFloat(getComputedStyle(f).fontSize); while (z > 13 && $('told').offsetTop < top) f.style.fontSize = --z + 'px'; }
 function speak() {
   document.documentElement.lang = lang; document.title = t_('title'); stage.setAttribute('aria-label', t_('stage'));
   document.querySelectorAll('[data-t]').forEach(e => { e.innerHTML = t_(e.dataset.t); }); $('lang').innerHTML = '<b>' + t_('other') + '</b>'; $('lang').setAttribute('aria-label', t_('otherLabel')); label(); if (cur) { BOOK = BOOKS[lang] || BOOK; Object.assign(cur, reading(cur.c)); touch(); say(); }
 }
-$('lang').onclick = () => { lang = lang === 'ru' ? 'en' : 'ru'; try { history.replaceState(null, '', location.pathname + (lang === 'en' ? '?en' : '')); } catch (e) {} if (BOOKS[lang]) { BOOK = BOOKS[lang]; speak(); } else load(lang).then(() => { BOOK = BOOKS[lang]; speak(); }); };
+$('lang').onclick = () => { lang = lang === 'ru' ? 'en' : 'ru'; try { history.replaceState(null, '', location.pathname + (lang === 'en' ? '?en' : '')); } catch (e) {} if (BOOKS[lang]) { BOOK = BOOKS[lang]; speak(); } else ready.then(() => { BOOK = BOOKS[lang]; speak(); }); };
 function fill(c) { cur = { ...reading(c), c }; $('pct').textContent = W.discount; if (S) { if (!cur.c.live) S.load(C.meshFrom(c.caps, .02)); } touch(); say(); }
 setInterval(() => { const d = new Date(); $('clock').textContent = d.toLocaleDateString(lang === 'ru' ? 'ru-RU' : 'en-GB', { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('en-GB'); }, 500);
 
@@ -177,6 +178,9 @@ $('save').onclick = async () => {
   const o = await card(); $('cimg').src = o.toDataURL('image/jpeg', .93); $('card').classList.add('on');
   o.toBlob(b => { const f = new File([b], 'thcd-cast-' + cur.no + '.jpg', { type: 'image/jpeg' }), s = $('share'); let ok = false; try { ok = navigator.canShare && navigator.canShare({ files: [f] }); } catch (e) {} s.hidden = !ok; s.onclick = () => navigator.share({ files: [f] }).catch(() => {}); }, 'image/jpeg', .93);
 };
+/* the question mark under the answer: what Deleuze says here, in plain words */
+let from = null; const help = e => { const q = cur && cur.pi != null && ABOUT[lang].filter(a => a[0] <= cur.pi).pop(); if (!q) return; $('said').textContent = cur.says[0]; $('ctxt').textContent = q[1]; from = e.currentTarget; $('help').classList.add('on'); $('help').firstElementChild.scrollTop = 0; $('helpx').focus({ preventScroll: true }); }, unhelp = () => { $('help').classList.remove('on'); if (from) from.focus({ preventScroll: true }); from = null; };
+$('about').onclick = help; $('helpx').onclick = unhelp; addEventListener('keydown', e => { if (e.key === 'Escape' && $('help').classList.contains('on')) unhelp(); });
 $('close').onclick = () => $('card').classList.remove('on');
 $('again').onclick = () => { scrollTo(0, 0); delete B.dataset.turn; rot = ROT; t0 = T; go('melt'); if (!S) { heat = 0; go('ask'); } };
 
