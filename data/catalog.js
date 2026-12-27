@@ -20,7 +20,8 @@ window.THCD_CATALOG = {
     {"id": "triad", "code": "RING_10", "name": "Triad ring", "type": "Ring", "price": 150, "real": true, "sizes": ["US 6.5", "US 7", "US 7.5", "US 8", "US 8.5", "US 9"], "gallery": 3, "text": "Two open silver halves stand on one band, facing each other across the finger with a gap between them."},
     {"id": "serpent", "code": "RING_11", "name": "Serpent ring", "type": "Ring", "price": 150, "real": true, "sizes": ["US 6.5", "US 7", "US 7.5", "US 8", "US 8.5", "US 9"], "gallery": 4, "text": "A silver stem twists up the finger and splits into curling shoots, as if something is still growing out of the band."},
     {"id": "crust", "code": "RING_12", "name": "Crust ring", "type": "Ring", "price": 150, "real": true, "sizes": ["US 6.5", "US 7", "US 7.5", "US 8", "US 8.5", "US 9"], "gallery": 3, "text": "A wide band with a cracked, crusted surface, like bark or a dried riverbed, with a violet stone set into it like an eye."},
-    {"id": "loop", "code": "RING_13", "name": "Loop ring", "type": "Ring", "price": 150, "real": true, "sizes": ["US 6.5", "US 7", "US 7.5", "US 8", "US 8.5", "US 9"], "gallery": 4, "text": "A light band of uneven silver loops with a small pink stone caught in one of them."}
+    {"id": "loop", "code": "RING_13", "name": "Loop ring", "type": "Ring", "price": 150, "real": true, "sizes": ["US 6.5", "US 7", "US 7.5", "US 8", "US 8.5", "US 9"], "gallery": 4, "text": "A light band of uneven silver loops with two small violet stones set into the metal."},
+    {"id": "cage", "code": "RING_14", "name": "Cage ring", "type": "Ring", "price": 150, "real": true, "sizes": ["US 6.5", "US 7", "US 7.5", "US 8", "US 8.5", "US 9"], "gallery": 4, "text": "An open cage of silver loops around the finger, light and uneven, with no stones."}
   ],
   "soldOut": [
     {"slug": "figure-mono-earring", "name": "Figure", "label": "Figure mono earring", "note": "Mono earring", "n": 3},

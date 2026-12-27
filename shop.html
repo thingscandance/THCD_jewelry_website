@@ -515,7 +515,7 @@ const CAT=window.THCD_CATALOG;
 const P=CAT.products.slice();
 // 4 x 3 board: real pieces sit in the middle row
 // board order: categories interleaved so the full board reads as one mixed cloud
-const ORDER=['lattice','quartz','glitter','hive','branch','xeno','serpent','innerhome','double','crust','drip','thistle','drop','triad','stump','rain','loop','slay2','slay1'].filter(id=>P.some(p=>p.id===id));
+const ORDER=['lattice','quartz','glitter','hive','branch','xeno','serpent','innerhome','double','crust','drip','thistle','drop','triad','stump','rain','loop','cage','slay2','slay1'].filter(id=>P.some(p=>p.id===id));
 P.forEach(p=>{if(!ORDER.includes(p.id))ORDER.push(p.id)});
 const COLS=4, ROWS=3;
 const byId=id=>P.find(p=>p.id===id);
@@ -588,23 +588,27 @@ ORDER.forEach((id,k)=>{const p=byId(id);
 });
 let act=nodes.slice();   // pieces shown on the board for the chosen category
 let cat='all';
-let tw=180,th=280,arrived=false,armT=0;
+let tw=180,th=280,arrived=false,armT=0,boff=0,BMAX=0;
 const mouse={x:-1e4,y:-1e4,in:false};
 function layout(){const vw=innerWidth,vh=innerHeight,narrow=vw<760, coarse=matchMedia('(pointer:coarse)').matches, J=coarse?0:1;
   const top=narrow?96:118, bottom=narrow?92:96, left=narrow?10:Math.max(24,vw*.03);
   const aw=vw-2*left, ah=vh-top-bottom, n=act.length;
   let cols=narrow?(n<=4?2:3):Math.max(2,Math.min(6,Math.ceil(Math.sqrt(n*aw/ah*.62))));
   if(coarse&&!narrow){let best=-1; for(let c=2;c<=8;c++){const r=Math.ceil(n/c), t=Math.min(aw/c*.84, ah/r-92, 200); if(t>best){best=t; cols=c}}}
+  const tall=!narrow;                                  // wide screens: big tiles, the board continues downward
+  if(tall) cols=Math.max(3,Math.min(7,Math.floor(aw/310)));
   cols=Math.min(cols,n); const rows=Math.ceil(n/cols);
-  const cw=aw/cols, ch=ah/rows;
-  tw=Math.max(72,Math.min(narrow?cw*.86:cw*.8, coarse?ch-96:ch*1.05-70, ah-90, narrow?150:200));
+  const cw=aw/cols; let ch=ah/rows;
+  if(tall){tw=Math.max(180,Math.min(cw*.7,250)); ch=Math.max(ch,tw*1.72)}
+  else tw=Math.max(72,Math.min(cw*.86, coarse?ch-96:ch*1.05-70, ah-90, 150));
+  BMAX=tall?Math.max(0,top+rows*ch+bottom-vh):0; boff=Math.min(boff,BMAX);
   document.documentElement.style.setProperty('--tw',tw+'px');
   th=Math.max(act[0]?act[0].el.offsetHeight:0,tw+78);
   act.forEach((nd,i)=>{const r=Math.floor(i/cols), c=i%cols, inRow=Math.min(cols,n-r*cols);
     const off=(cols-inRow)*cw/2;                       // centre a short last row
     const w=tw,h=th;
-    let x=left+off+c*cw+cw/2-w/2+J*nd.jx*cw*.34, y=top+r*ch+ch/2-h/2+J*(nd.jy*ch*.26+(c%2?ch*.08:-ch*.06));
-    nd.bx=Math.min(Math.max(left,x),vw-left-w); nd.by=Math.min(Math.max(top,y),vh-bottom-h); nd.w=w; nd.h=h;
+    const jf=tall?.45:1; let x=left+off+c*cw+cw/2-w/2+J*jf*nd.jx*cw*.34, y=top+r*ch+ch/2-h/2+J*jf*(nd.jy*ch*.26+(c%2?ch*.08:-ch*.06));
+    nd.bx=Math.min(Math.max(left,x),vw-left-w); nd.by=BMAX?Math.max(top,y):Math.min(Math.max(top,y),vh-bottom-h); nd.w=w; nd.h=h;
     nd.el.style.setProperty('--s',1);});
   act.forEach(n=>{n.nb=act.filter(m=>m!==n).map(m=>[m,Math.hypot(m.bx+m.w/2-n.bx-n.w/2,m.by+m.h/2-n.by-n.h/2)]).sort((a,b)=>a[1]-b[1]).slice(0,3).map(a=>a[0])});
   const d=Math.min(devicePixelRatio||1,2); web.width=vw*d; web.height=vh*d; wx.setTransform(d,0,0,d,0,0);
@@ -612,7 +616,7 @@ function layout(){const vw=innerWidth,vh=innerHeight,narrow=vw<760, coarse=match
 const links=()=>{const L=[],seen=new Set();for(const n of act)for(const m of n.nb){const key=Math.min(n.k,m.k)+'-'+Math.max(n.k,m.k);if(!seen.has(key)){seen.add(key);L.push([n,m])}}return L};
 let LINKS=[];
 function setArrived(v){if(v===arrived)return; arrived=v; document.body.classList.toggle('arrived',v);
-  if(v){layout(); LINKS=links(); armT=performance.now(); act.forEach(n=>{n.rise=1;n.o=0;n.dx=n.dy=0})}
+  if(v){boff=0; layout(); LINKS=links(); armT=performance.now(); act.forEach(n=>{n.rise=1;n.o=0;n.dx=n.dy=0})}
   cloudKick();
 }
 const narrowNow=()=>innerWidth<760;
@@ -628,7 +632,7 @@ function setCat(c){
   nodes.forEach(n=>{const on=act.includes(n); n.el.hidden=!on; if(!on){n.o=0}});
   document.querySelectorAll('.cats button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===cat));
   act.forEach((n,i)=>{n.k=i});
-  if(arrived){layout(); LINKS=links(); armT=performance.now(); act.forEach(n=>{n.rise=1;n.o=0;n.dx=n.dy=0}); cloudKick()}
+  if(arrived){boff=0; layout(); LINKS=links(); armT=performance.now(); act.forEach(n=>{n.rise=1;n.o=0;n.dx=n.dy=0}); cloudKick()}
 }
 let craf=0; function cloudKick(){if(!craf)craf=requestAnimationFrame(step)}
 const ease=t=>1-Math.pow(1-t,3);
@@ -636,7 +640,7 @@ let held=null;
 function step(){craf=0; const now=performance.now(), T=now/1000;
   // 1) own pull: cursor nearby, or the held piece following the hand
   for(const n of act){let tx=0,ty=0; const cx=n.bx+n.w/2, cy=n.by+n.h/2;
-    if(held&&held.n===n){tx=mouse.x-held.ox-n.bx; ty=mouse.y-held.oy-n.by}
+    if(held&&held.n===n){tx=mouse.x-held.ox-n.bx; ty=mouse.y-held.oy-n.by+boff}
     else if(mouse.in&&arrived&&!held&&hover!==n){const ddx=mouse.x-cx, ddy=mouse.y-cy, R=tw*1.7, f=Math.exp(-(ddx*ddx+ddy*ddy)/(2*R*R))*.2; tx=ddx*f; ty=ddy*f;
       const m=Math.hypot(tx,ty); if(m>48){tx*=48/m;ty*=48/m}}
     // make room: the grid around the enlarged piece is pushed outwards, strongest for the nearest tiles
@@ -654,7 +658,7 @@ function step(){craf=0; const now=performance.now(), T=now/1000;
     const L=held&&held.n===n?.25:((hover||held)?.09:.05);              // slow, heavy follow: no jitter
     n.dx+=(n.tx-n.dx)*L; n.dy+=(n.ty-n.dy)*L;
     const fx=Math.sin(T*.5*n.sp+n.ph)*4, fy=Math.cos(T*.4*n.sp+n.ph2)*5;   // slow breathing drift
-    n.x=n.bx+n.dx+fx; n.y=n.by+n.dy+fy+n.rise*innerHeight*.75;
+    n.x=n.bx+n.dx+fx; n.y=n.by-boff+n.dy+fy+n.rise*innerHeight*.75;
     // hover: the piece floats forward and grows from its centre
     const hvT=(hover===n||(held&&held.n===n))?1:0; n.hv+=(hvT-n.hv)*.12;
     const sc=n.s*(1+.5*n.hv); let gx=-n.w*.25*n.hv, gy=-n.h*.25*n.hv-6*n.hv;
@@ -682,21 +686,24 @@ function setHover(n){if(hover===n)return; if(hover&&!(held&&held.n===hover)) hov
 board.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return; const t=e.target.closest('.tile'); setHover(t?nodes.find(q=>q.el===t):null)});
 // the board and menu are fixed layers, so scrolling over them is passed on to the page by hand
 let tscr=null, tvel=0, tlast=0;
-function wheelPass(e){if(e.ctrlKey)return; const k=e.deltaMode===1?32:e.deltaMode===2?innerHeight:1; sc.scrollTop+=e.deltaY*k; e.preventDefault()}
+function scrollBy2(d){ // board first (it continues downward), page (film) when the board is at its top or bottom
+  if(arrived&&BMAX>0&&((d>0&&boff<BMAX)||(d<0&&boff>0))){boff=Math.max(0,Math.min(BMAX,boff+d)); cloudKick(); return}
+  sc.scrollTop+=d}
+function wheelPass(e){if(e.ctrlKey)return; const k=e.deltaMode===1?32:e.deltaMode===2?innerHeight:1; scrollBy2(e.deltaY*k); e.preventDefault()}
 [board,document.querySelector('.boardnote'),document.querySelector('header.bar')].forEach(el=>el&&el.addEventListener('wheel',wheelPass,{passive:false}));
-function coast(){if(Math.abs(tvel)<.05)return; sc.scrollTop-=tvel*16; tvel*=.94; requestAnimationFrame(coast)}
+function coast(){if(Math.abs(tvel)<.05)return; scrollBy2(-tvel*16); tvel*=.94; requestAnimationFrame(coast)}
 board.addEventListener('pointerdown',e=>{if(!arrived||e.pointerType!=='touch')return; const t=e.target.closest('.tile');
   try{board.setPointerCapture(e.pointerId)}catch(_){}
   tvel=0; tscr={y:e.clientY,x:e.clientX,st:sc.scrollTop,n:t?nodes.find(q=>q.el===t):null,moved:0,ly:e.clientY}; tlast=performance.now()});
 board.addEventListener('pointermove',e=>{if(!tscr||e.pointerType!=='touch')return; const now=performance.now();
-  tscr.moved=Math.max(tscr.moved,Math.hypot(e.clientX-tscr.x,e.clientY-tscr.y)); sc.scrollTop=tscr.st-(e.clientY-tscr.y);
+  tscr.moved=Math.max(tscr.moved,Math.hypot(e.clientX-tscr.x,e.clientY-tscr.y)); scrollBy2(tscr.ly-e.clientY);
   tvel=(e.clientY-tscr.ly)/Math.max(8,now-tlast); tscr.ly=e.clientY; tlast=now});
 function tend(e){if(!tscr)return; const h=tscr; tscr=null; if(h.moved<8){tvel=0; if(e.type==='pointerup'){ if(h.n&&hover===h.n) openProduct(h.n.id); else setHover(h.n); cloudKick() }} else if(performance.now()-tlast<80) coast()}
 board.addEventListener('pointerup',tend); board.addEventListener('pointercancel',tend);
 board.addEventListener('pointerdown',e=>{if(!arrived||e.pointerType==='touch')return; const t=e.target.closest('.tile'); if(!t)return;
   try{board.setPointerCapture(e.pointerId)}catch(_){}
   const n=nodes.find(q=>q.el===t); mouse.x=e.clientX; mouse.y=e.clientY; mouse.in=true;
-  held={n,ox:e.clientX-n.bx-n.dx,oy:e.clientY-n.by-n.dy,sx:e.clientX,sy:e.clientY,moved:0}; board.classList.add('grabbing'); t.style.zIndex=9});
+  held={n,ox:e.clientX-n.bx-n.dx,oy:e.clientY-n.by+boff-n.dy,sx:e.clientX,sy:e.clientY,moved:0}; board.classList.add('grabbing'); t.style.zIndex=9});
 function release(){board.classList.remove('grabbing'); const h=held; held=null; if(!h)return;
   h.n.el.style.zIndex=5; if(h.moved<6) openProduct(h.n.id)}
 board.addEventListener('pointerup',release); board.addEventListener('pointercancel',release);
