@@ -515,7 +515,7 @@ const CAT=window.THCD_CATALOG;
 const P=CAT.products.slice();
 // 4 x 3 board: real pieces sit in the middle row
 // board order: categories interleaved so the full board reads as one mixed cloud
-const ORDER=['lattice','quartz','glitter','hive','branch','xeno','serpent','innerhome','double','crust','drip','thistle','drop','triad','stump','rain','loop','cage','slay2','slay1'].filter(id=>P.some(p=>p.id===id));
+const ORDER=['river','quartz','glitter','hive','branch','xeno','serpent','innerhome','double','foil','drip','thistle','drop','shell','stump','rain','loop','cage','slay2','slay1'].filter(id=>P.some(p=>p.id===id));
 P.forEach(p=>{if(!ORDER.includes(p.id))ORDER.push(p.id)});
 const COLS=4, ROWS=3;
 const byId=id=>P.find(p=>p.id===id);
@@ -711,7 +711,7 @@ addEventListener('resize',()=>{size(); if(cat==='all'&&narrowNow()) setCat('Ring
 
 /* ---------- cart ---------- */
 const KEY='thcd-cart';
-let cart=[]; try{cart=JSON.parse(localStorage.getItem(KEY)||'[]')||[]}catch(e){cart=[]}
+let cart=[]; try{cart=JSON.parse(localStorage.getItem(KEY)||'[]')||[]}catch(e){cart=[]} cart=cart.filter(l=>l&&byId(l.id));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cart))}catch(e){}};
 const cartCount=document.getElementById('cartCount'), lines=document.getElementById('lines'), subtotal=document.getElementById('subtotal'), cnote=document.getElementById('cnote');
 function renderCart(){
